@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { abasDoPerfil, contagemMidias, destinoConta, itensGaleria, podeReceberPresente } from './perfil-ui'
+import {
+  abasDoPerfil,
+  contagemMidias,
+  destinoConta,
+  itensGaleria,
+  mostrarCardAnuncie,
+  podeReceberPresente,
+} from './perfil-ui'
 
 describe('abasDoPerfil', () => {
   it('mostra todas as abas na ordem Fotos, Sobre, VIP, Elogios, Presentes quando há VIP e presentes', () => {
@@ -69,5 +76,17 @@ describe('itensGaleria', () => {
 
   it('sem vídeo de capa devolve só as fotos', () => {
     expect(itensGaleria([foto], null)).toEqual([foto])
+  })
+})
+
+describe('mostrarCardAnuncie', () => {
+  it('aparece quando há poucos perfis (1 a 11)', () => {
+    expect(mostrarCardAnuncie(1)).toBe(true)
+    expect(mostrarCardAnuncie(11)).toBe(true)
+  })
+
+  it('some com a grade cheia (12+) e sem perfis (o aviso de vazio já existe)', () => {
+    expect(mostrarCardAnuncie(12)).toBe(false)
+    expect(mostrarCardAnuncie(0)).toBe(false)
   })
 })

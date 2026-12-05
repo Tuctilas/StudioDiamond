@@ -1,6 +1,8 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 
+import { CardAnuncie } from '#/components/CardAnuncie'
 import { ProfileCard } from '#/components/ProfileCard'
+import { mostrarCardAnuncie } from '#/lib/perfil-ui'
 import { CIDADES, cidadePorSlug } from '#/lib/cidades'
 import { getProfiles } from '#/lib/queries'
 
@@ -69,6 +71,7 @@ function CidadePage() {
           {perfis.map((p) => (
             <ProfileCard key={p.id} p={p} />
           ))}
+          {mostrarCardAnuncie(perfis.length) && <CardAnuncie />}
         </div>
       ) : (
         <div className="mt-12 rounded-2xl border border-line bg-noir-900 p-10 text-center">

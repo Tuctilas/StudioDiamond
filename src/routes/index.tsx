@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 
 import { FolhaFiltros } from '#/components/FolhaFiltros'
+import { CardAnuncie } from '#/components/CardAnuncie'
 import { ProfileCard } from '#/components/ProfileCard'
+import { mostrarCardAnuncie } from '#/lib/perfil-ui'
 import { CIDADES } from '#/lib/cidades'
 import { getCategories, getFetiches, getProfiles } from '#/lib/queries'
 
@@ -254,6 +256,7 @@ function Home() {
               {perfis.map((p) => (
                 <ProfileCard key={p.id} p={p} />
               ))}
+              {mostrarCardAnuncie(perfis.length) && <CardAnuncie />}
             </div>
           ) : (
             <div className="vidro rounded-2xl py-16 text-center text-sm text-muted">

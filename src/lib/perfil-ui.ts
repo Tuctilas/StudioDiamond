@@ -44,3 +44,8 @@ export function destinoConta(logado: boolean): '/painel' | '/auth' {
 export function podeReceberPresente(planoSlug: string | null | undefined): boolean {
   return planoSlug === 'ouro' || planoSlug === 'diamante' || planoSlug === 'ruby'
 }
+
+/** Card "Seu perfil aqui" no fim da grade: só com poucos perfis (sem perfis já há aviso próprio). */
+export function mostrarCardAnuncie(total: number): boolean {
+  return total > 0 && total < 12
+}
