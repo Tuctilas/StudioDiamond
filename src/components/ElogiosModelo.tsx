@@ -55,7 +55,7 @@ export function ElogiosModelo({
   }
 
   const input =
-    'w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500'
+    'campo'
 
   return (
     <section className="mt-16 border-t border-line pt-12">

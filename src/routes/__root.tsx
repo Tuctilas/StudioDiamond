@@ -3,15 +3,27 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-r
 
 import { AgeGate } from '#/components/AgeGate'
 import { Ambient } from '#/components/Ambient'
-import { Footer, Header } from '#/components/Layout'
+import { Footer, Header, MenuInferior } from '#/components/Layout'
 
 import appCss from '../styles.css?url'
+
+// Google Analytics (gtag.js)
+const GA_SCRIPTS = [
+  { src: 'https://www.googletagmanager.com/gtag/js?id=G-6W9MPM6W7Z', async: true },
+  {
+    children:
+      'window.dataLayer = window.dataLayer || [];' +
+      'function gtag(){dataLayer.push(arguments);}' +
+      "gtag('js', new Date());" +
+      "gtag('config', 'G-6W9MPM6W7Z');",
+  },
+]
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       { title: 'Studio Diamond — Acompanhantes de Luxo no Brasil' },
       {
         name: 'description',
@@ -28,16 +40,8 @@ export const Route = createRootRoute({
       { rel: 'manifest', href: '/manifest.json' },
     ],
     // Google Analytics (gtag.js) — `scripts` no head() é renderizado no <head>.
-    scripts: [
-      { src: 'https://www.googletagmanager.com/gtag/js?id=G-6W9MPM6W7Z', async: true },
-      {
-        children:
-          "window.dataLayer = window.dataLayer || [];" +
-          'function gtag(){dataLayer.push(arguments);}' +
-          "gtag('js', new Date());" +
-          "gtag('config', 'G-6W9MPM6W7Z');",
-      },
-    ],
+    // Analytics só no site publicado: `npm run dev` não conta visitas de teste.
+    scripts: import.meta.env.PROD ? GA_SCRIPTS : [],
   }),
   shellComponent: RootDocument,
   component: RootLayout,
@@ -71,6 +75,7 @@ function RootLayout() {
         <Outlet />
       </main>
       <Footer />
+      <MenuInferior />
     </>
   )
 }

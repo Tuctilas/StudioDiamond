@@ -167,7 +167,7 @@ function Carteira() {
             <select
               value={pixTipo}
               onChange={(e) => setPixTipo(e.target.value as PixTipo)}
-              className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+              className="campo"
             >
               {PIX_TIPOS.map((t) => (
                 <option key={t.valor} value={t.valor}>
@@ -183,7 +183,7 @@ function Carteira() {
             <input
               value={pixChave}
               onChange={(e) => setPixChave(e.target.value)}
-              className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+              className="campo"
               placeholder="CPF, e-mail, telefone ou chave aleatória"
             />
           </div>
@@ -208,7 +208,7 @@ function Carteira() {
             value={valor}
             onChange={(e) => setValor(e.target.value)}
             inputMode="numeric"
-            className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="campo"
             placeholder="100"
           />
         </div>

@@ -194,7 +194,7 @@ function ContratarPlano() {
           <input
             value={nome}
             onChange={(e) => setNome(e.target.value)}
-            className="mb-3 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="mb-3 campo"
           />
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">CPF</label>
           <input
@@ -202,7 +202,7 @@ function ContratarPlano() {
             onChange={(e) => setCpf(e.target.value)}
             inputMode="numeric"
             placeholder="000.000.000-00"
-            className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="campo"
           />
           <div className="mt-5 flex gap-3">
             <button

@@ -312,7 +312,7 @@ function EditarPerfil() {
   }
 
   const input =
-    'w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500'
+    'campo'
 
   return (
     <form onSubmit={salvar} className="max-w-3xl">

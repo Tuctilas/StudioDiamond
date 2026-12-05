@@ -125,7 +125,7 @@ function Auth() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             autoComplete="email"
-            className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="campo"
           />
         </div>
         <div>
@@ -137,7 +137,7 @@ function Auth() {
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
             autoComplete={modo === 'login' ? 'current-password' : 'new-password'}
-            className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="campo"
           />
         </div>
 

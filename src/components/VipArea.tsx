@@ -273,7 +273,7 @@ export function VipArea({
               <input
                 value={nomePagador}
                 onChange={(e) => setNomePagador(e.target.value)}
-                className="mb-3 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+                className="mb-3 campo"
               />
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
                 CPF
@@ -283,7 +283,7 @@ export function VipArea({
                 onChange={(e) => setCpf(e.target.value)}
                 inputMode="numeric"
                 placeholder="000.000.000-00"
-                className="mb-3 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+                className="mb-3 campo"
               />
               <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
                 Data de nascimento
@@ -292,7 +292,7 @@ export function VipArea({
                 type="date"
                 value={nasc}
                 onChange={(e) => setNasc(e.target.value)}
-                className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+                className="campo"
               />
               <button
                 onClick={gerarPix}

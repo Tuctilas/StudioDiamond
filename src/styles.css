@@ -67,6 +67,53 @@ select:not([multiple]) {
   background-size: 0.75rem;
 }
 
+@layer components {
+  /* campo de formulário: borda dourada suave, vidro escuro, 16px no celular
+     (o iPhone não dá zoom sozinho) e 14px a partir do tablet */
+  .campo {
+    width: 100%;
+    border-radius: 0.875rem;
+    border: 1px solid rgba(201, 162, 78, 0.22);
+    background-color: rgba(26, 22, 18, 0.78);
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--color-ink);
+    outline: none;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .campo::placeholder {
+    color: rgba(168, 154, 130, 0.7);
+  }
+  .campo:focus {
+    border-color: var(--color-gold-500);
+    box-shadow: 0 0 0 3px rgba(201, 162, 78, 0.18);
+  }
+  @media (min-width: 768px) {
+    .campo {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* vidro escuro dourado para cartões e barras */
+  .vidro {
+    background: linear-gradient(180deg, rgba(26, 22, 18, 0.72), rgba(12, 10, 9, 0.82));
+    border: 1px solid rgba(201, 162, 78, 0.16);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  /* rolagem lateral sem barra (cidades, menu do painel) */
+  .sem-barra {
+    scrollbar-width: none;
+  }
+  .sem-barra::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* ===================== AMBIENTE / PALCO (do site antigo) ===================== */
 /* camada de luzes/fumaça/dançarina, sempre atrás do conteúdo */
 .ambient {
@@ -80,12 +127,31 @@ select:not([multiple]) {
 /* 1) silhueta da mulher dançando (licença livre Pexels) */
 .dancer-video {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
   height: 100%;
   object-fit: cover;
   opacity: 0.96;
   filter: contrast(1.25) saturate(1.12) brightness(0.6);
+  /* O vídeo é vertical (9:16). Em tela mais larga que isso ele fica inteiro,
+     na altura da tela, com as laterais esfumadas na névoa — antes era esticado
+     até cobrir a largura e cortava cabeça e pernas. */
+  left: 50%;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 9 / 16;
+  transform: translateX(-50%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
+}
+@media (max-aspect-ratio: 9 / 16) {
+  /* celular em pé, bem alto: cobre a tela toda, sem máscara */
+  .dancer-video {
+    left: 0;
+    width: 100%;
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 }
 /* 2) fumaça em vídeo, soma luz por cima (só desktop, é pesada) */
 .smoke-video {

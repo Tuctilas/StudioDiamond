@@ -190,7 +190,7 @@ export function EnviarPresente({
             rows={2}
             maxLength={500}
             placeholder={`Escreva algo para ${nome}…`}
-            className="mb-3 w-full resize-none rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="mb-3 campo resize-none"
           />
 
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
@@ -201,7 +201,7 @@ export function EnviarPresente({
             onChange={(e) => setApelido(e.target.value)}
             maxLength={40}
             placeholder="Como você quer aparecer"
-            className="mb-2 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="mb-2 campo"
           />
           <label className="mb-3 flex items-center gap-2 text-sm text-muted">
             <input type="checkbox" checked={anonimo} onChange={(e) => setAnonimo(e.target.checked)} />
@@ -214,7 +214,7 @@ export function EnviarPresente({
           <input
             value={nomePagador}
             onChange={(e) => setNomePagador(e.target.value)}
-            className="mb-3 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="mb-3 campo"
           />
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">CPF</label>
           <input
@@ -222,7 +222,7 @@ export function EnviarPresente({
             onChange={(e) => setCpf(e.target.value)}
             inputMode="numeric"
             placeholder="000.000.000-00"
-            className="mb-3 w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="mb-3 campo"
           />
           <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
             Data de nascimento
@@ -231,7 +231,7 @@ export function EnviarPresente({
             type="date"
             value={nasc}
             onChange={(e) => setNasc(e.target.value)}
-            className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+            className="campo"
           />
 
           <div className="mt-5 flex gap-3">
