@@ -160,14 +160,14 @@ function Carteira() {
           É para esta chave que o valor dos saques será enviado. Confira com atenção.
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
-          <div>
+          <div className="w-full sm:w-auto">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
               Tipo
             </label>
             <select
               value={pixTipo}
               onChange={(e) => setPixTipo(e.target.value as PixTipo)}
-              className="rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
+              className="w-full rounded-xl border border-line bg-noir-800 px-4 py-3 text-sm outline-none focus:border-gold-500"
             >
               {PIX_TIPOS.map((t) => (
                 <option key={t.valor} value={t.valor}>
@@ -176,7 +176,7 @@ function Carteira() {
               ))}
             </select>
           </div>
-          <div className="flex-1">
+          <div className="w-full sm:w-auto sm:flex-1">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted">
               Chave
             </label>

@@ -53,6 +53,20 @@ select option {
   color: var(--color-ink);
 }
 
+/* lista com a mesma altura e o mesmo desenho dos outros campos: com o visual
+   nativo o navegador ignora o line-height (fica 1px menor no Android e mais
+   diferente no iPhone). A seta passa a ser nossa. Fora de @layer de propósito,
+   para o padding da seta valer mesmo com px-4 / px-2 no className. */
+select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23a89a82' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 0.75rem;
+}
+
 /* ===================== AMBIENTE / PALCO (do site antigo) ===================== */
 /* camada de luzes/fumaça/dançarina, sempre atrás do conteúdo */
 .ambient {
