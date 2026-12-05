@@ -199,13 +199,13 @@ select:not([multiple]) {
 .vinheta {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 75% 120% at 50% 45%, transparent 55%, rgba(8, 5, 7, 0.85) 100%);
+  background: radial-gradient(ellipse 72% 115% at 50% 45%, transparent 48%, rgba(8, 5, 7, 0.94) 100%);
 }
 /* 5) banho de luz dourada ambiente */
 .gold-wash {
   position: absolute;
   inset: 0;
-  opacity: 0.55;
+  opacity: 0.4;
   mix-blend-mode: screen;
   background:
     radial-gradient(92% 70% at 50% 24%, rgba(201, 162, 78, 0.42), transparent 62%),
@@ -221,8 +221,8 @@ select:not([multiple]) {
   bottom: 0;
   width: 30vw;
   background:
-    linear-gradient(180deg, rgba(201, 162, 78, 0.22), transparent 35%, rgba(0, 0, 0, 0.55) 100%),
-    repeating-linear-gradient(90deg, #170508 0, #4e1520 1.4vw, #2a0910 2.8vw, #120306 4vw);
+    linear-gradient(180deg, rgba(201, 162, 78, 0.14), transparent 35%, rgba(0, 0, 0, 0.65) 100%),
+    repeating-linear-gradient(90deg, #110306 0, #3a0f17 1.4vw, #1f070c 2.8vw, #0c0204 4vw);
 }
 .cortina::before {
   left: 0;
@@ -251,8 +251,10 @@ select:not([multiple]) {
   position: absolute;
   left: 50%;
   top: 46%;
-  width: 64vmin;
-  height: 64vmin;
+  /* nunca maior que o vão entre as cortinas: antes, em janela estreita/quadrada,
+     o anel (só em vmin) invadia o veludo e mudava de tamanho de repente */
+  width: min(64vmin, 36vw);
+  height: min(64vmin, 36vw);
   transform: translate(-50%, -50%);
   border-radius: 50%;
   border: 1.5px solid rgba(244, 217, 138, 0.7);
@@ -268,6 +270,7 @@ select:not([multiple]) {
   position: absolute;
   inset: -5%;
   mix-blend-mode: screen;
+  opacity: 0.6;
   filter: blur(4px);
   background:
     radial-gradient(circle at 10% 22%, rgba(244, 217, 138, 0.35), transparent 2.6vmin),
@@ -288,6 +291,7 @@ select:not([multiple]) {
   .dancer-video { opacity: 0.85; }
   .cortina::before,
   .cortina::after { width: 18vw; }
+  .halo { width: min(64vmin, 58vw); height: min(64vmin, 58vw); }
 }
 @media (prefers-reduced-motion: reduce) {
   .spot, .halo, .bokeh { animation: none; }

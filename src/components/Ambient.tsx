@@ -36,9 +36,9 @@ export function Ambient() {
       <div className="spot" />
       <div className="vinheta" />
       <div className="gold-wash" />
+      <div className="halo" />
       <div className="cortina" />
       <div className="chao" />
-      <div className="halo" />
       <div className="bokeh" />
     </div>
   )
