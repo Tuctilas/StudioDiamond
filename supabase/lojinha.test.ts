@@ -342,3 +342,169 @@ describe('lojinha — preço fixo', () => {
     ).rejects.toThrow()
   })
 })
+
+const T0 = '2026-12-05T20:00:00Z'
+const depois = (min: number) => new Date(Date.parse(T0) + min * 60_000).toISOString()
+
+/** Leilão de 1 dia aprovado em T0 (termina em T0 + 24h), lance inicial 100. */
+async function leilaoAtivo(b: Banco) {
+  await b.agora(T0)
+  const m = await b.criarModelo({ plano: 'ouro' })
+  const id = await novoItem(b, m, { modo: 'leilao', preco: null, lance_inicial: 100, duracao_dias: 1 })
+  await aprovar(b, id)
+  return { m, id }
+}
+const FIM = 24 * 60
+
+async function lance(b: Banco, cliente: string, item: string, valor: number, apelido = 'cliente') {
+  await b.comoUsuario(cliente)
+  await b.db.query(`select dar_lance($1, $2, $3)`, [item, valor, apelido])
+}
+
+async function processar(b: Banco, minutos: number) {
+  await b.agora(depois(minutos))
+  await b.comoServico()
+  await b.db.query(`select processar_lojinha()`)
+}
+
+async function pedidosDo(b: Banco, item: string) {
+  await b.comoServico()
+  return (
+    await b.db.query<{ status: string; valor: string; comprador_id: string; expira_em: Date }>(
+      `select status, valor, comprador_id, expira_em from loja_pedidos where item_id=$1 order by criado_em, status`,
+      [item],
+    )
+  ).rows
+}
+
+describe('lojinha — leilão', () => {
+  it('primeiro lance aceita o lance inicial; o seguinte exige +5', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    const [c1, c2] = [await b.criarCliente(), await b.criarCliente()]
+    await lance(b, c1, id, 100)
+    await expect(lance(b, c2, id, 104)).rejects.toThrow('Lance mínimo: R$ 105')
+    await lance(b, c2, id, 105)
+  })
+
+  it('dona não dá lance', async () => {
+    const b = await novoBanco()
+    const { m, id } = await leilaoAtivo(b)
+    await expect(lance(b, m.userId, id, 100)).rejects.toThrow('Você não pode dar lance no próprio item')
+  })
+
+  it('lance nos últimos 5 minutos estica o fim', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    await b.agora(depois(FIM - 3))
+    await lance(b, await b.criarCliente(), id, 100)
+    const r = await linha<{ termina_em: Date }>(b, `select termina_em from loja_itens where id=$1`, [id])
+    expect(new Date(r.termina_em).getTime()).toBe(Date.parse(depois(FIM + 2)))
+  })
+
+  it('lance longe do fim não mexe no horário', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    await b.agora(depois(60))
+    await lance(b, await b.criarCliente(), id, 100)
+    const r = await linha<{ termina_em: Date }>(b, `select termina_em from loja_itens where id=$1`, [id])
+    expect(new Date(r.termina_em).getTime()).toBe(Date.parse(depois(FIM)))
+  })
+
+  it('lance depois do fim é recusado', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    await b.agora(depois(FIM + 1))
+    await expect(lance(b, await b.criarCliente(), id, 100)).rejects.toThrow('Leilão encerrado')
+  })
+
+  it('encerramento cria pedido de 24h para o maior lance', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    const [c1, c2] = [await b.criarCliente(), await b.criarCliente()]
+    await lance(b, c1, id, 100)
+    await lance(b, c2, id, 130)
+    await processar(b, FIM + 1)
+    const ps = await pedidosDo(b, id)
+    expect(ps).toHaveLength(1)
+    expect(ps[0].status).toBe('aguardando_pagamento')
+    expect(Number(ps[0].valor)).toBe(130)
+    expect(ps[0].comprador_id).toBe(c2)
+    expect(new Date(ps[0].expira_em).getTime()).toBe(Date.parse(depois(FIM + 1 + 24 * 60)))
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('vendido')
+    // rodar de novo não duplica
+    await processar(b, FIM + 2)
+    expect(await pedidosDo(b, id)).toHaveLength(1)
+  })
+
+  it('vencedor que não paga perde a vez e o próximo cliente ganha', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    const [a, bb] = [await b.criarCliente(), await b.criarCliente()]
+    await lance(b, a, id, 100)
+    await lance(b, bb, id, 140)
+    await lance(b, a, id, 160)
+    await processar(b, FIM + 1)
+    await processar(b, FIM + 1 + 25 * 60)
+    const ps = await pedidosDo(b, id)
+    expect(ps.map((p) => [p.status, Number(p.valor), p.comprador_id])).toEqual([
+      ['cancelado', 160, a],
+      ['aguardando_pagamento', 140, bb],
+    ])
+  })
+
+  it('ninguém paga → item encerrado sem pedido aberto', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    const [a, bb] = [await b.criarCliente(), await b.criarCliente()]
+    await lance(b, a, id, 100)
+    await lance(b, bb, id, 140)
+    await processar(b, FIM + 1)
+    await processar(b, FIM + 1 + 25 * 60)
+    await processar(b, FIM + 1 + 50 * 60)
+    const ps = await pedidosDo(b, id)
+    expect(ps.every((p) => p.status === 'cancelado')).toBe(true)
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('encerrado')
+  })
+
+  it('leilão sem lance termina encerrado', async () => {
+    const b = await novoBanco()
+    const { id } = await leilaoAtivo(b)
+    await processar(b, FIM + 1)
+    expect(await pedidosDo(b, id)).toHaveLength(0)
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('encerrado')
+  })
+
+  it('reserva do fixo vencida devolve a unidade', async () => {
+    const b = await novoBanco()
+    await b.agora(T0)
+    const { id } = await itemFixoAtivo(b)
+    const pedido = await reservar(b, await b.criarCliente(), id)
+    await processar(b, 31)
+    expect((await linha<{ status: string }>(b, `select status from loja_pedidos where id=$1`, [pedido])).status).toBe('cancelado')
+    expect(await linha(b, `select status, quantidade from loja_itens where id=$1`, [id])).toEqual({
+      status: 'ativo',
+      quantidade: 1,
+    })
+  })
+
+  it('libera o dinheiro 7 dias depois de enviado e apaga o endereço', async () => {
+    const b = await novoBanco()
+    await b.agora(T0)
+    const { m, id } = await itemFixoAtivo(b, 'ouro', { entrega_correios: true })
+    const c = await b.criarCliente()
+    const pedido = await reservar(b, c, id)
+    await b.comoServico()
+    await b.db.query(`select * from preparar_pagamento_loja($1,$2,'correios',$3)`, [pedido, c, JSON.stringify(ENDERECO)])
+    await b.db.query(`select anexar_cobranca_loja($1,'pay_e')`, [pedido])
+    await b.db.query(`select confirmar_pedido_loja('pay_e', 200)`)
+    await b.db.query(`update loja_pedidos set status='enviado', enviado_em=$2 where id=$1`, [pedido, depois(60)])
+    await processar(b, 60 + 7 * 24 * 60 - 1)
+    expect((await linha<{ status: string }>(b, `select status from loja_pedidos where id=$1`, [pedido])).status).toBe('enviado')
+    await processar(b, 60 + 7 * 24 * 60 + 1)
+    const p = await linha<{ status: string; endereco: unknown }>(b, `select status, endereco from loja_pedidos where id=$1`, [pedido])
+    expect(p).toEqual({ status: 'liberado', endereco: null })
+    const w = await linha<{ status: string }>(b, `select status from wallet_entries where profile_id=$1`, [m.profileId])
+    expect(w.status).toBe('confirmado')
+  })
+})

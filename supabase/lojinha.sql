@@ -340,3 +340,121 @@ grant execute on function public.preparar_pagamento_loja(uuid, uuid, text, jsonb
 grant execute on function public.anexar_cobranca_loja(uuid, text) to service_role;
 grant execute on function public.confirmar_pedido_loja(text, numeric) to service_role;
 grant execute on function public.reservar_item_loja(uuid) to authenticated;
+
+-- ============================================================
+--  7) Leilão e rotina agendada
+-- ============================================================
+
+-- Lance: maior que o mínimo; nos últimos 5 min estica o fim em 5 min.
+create or replace function public.dar_lance(p_item uuid, p_valor numeric, p_apelido text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_itens%rowtype; v_maior numeric; v_min numeric;
+begin
+  if auth.uid() is null then raise exception 'Faça login para dar lance'; end if;
+  select * into v from public.loja_itens where id = p_item for update;
+  if not found or v.modo <> 'leilao' then raise exception 'Item indisponível'; end if;
+  if public.eh_dono(v.profile_id) then raise exception 'Você não pode dar lance no próprio item'; end if;
+  if v.status <> 'ativo' or v.termina_em is null or v.termina_em <= public.agora() then
+    raise exception 'Leilão encerrado';
+  end if;
+  if not public.pode_vender(v.profile_id) then raise exception 'Item indisponível'; end if;
+  if exists (select 1 from public.loja_lances
+             where item_id = p_item and cliente_id = auth.uid() and desclassificado) then
+    raise exception 'Você não pode mais dar lance neste item';
+  end if;
+
+  select max(valor) into v_maior from public.loja_lances where item_id = p_item and not desclassificado;
+  v_min := case when v_maior is null then v.lance_inicial else greatest(v.lance_inicial, v_maior + 5) end;
+  if p_valor is null or p_valor < v_min then
+    raise exception 'Lance mínimo: R$ %', replace(to_char(v_min, 'FM9999999990.00'), '.', ',');
+  end if;
+
+  insert into public.loja_lances (item_id, cliente_id, valor, apelido)
+  values (p_item, auth.uid(), p_valor, left(public.limpar_contato(btrim(coalesce(p_apelido, ''))), 30));
+
+  if v.termina_em - public.agora() <= interval '5 minutes' then
+    perform set_config('lojinha.sistema', '1', true);
+    update public.loja_itens set termina_em = public.agora() + interval '5 minutes' where id = p_item;
+    perform set_config('lojinha.sistema', '', true);
+  end if;
+end $$;
+grant execute on function public.dar_lance(uuid, numeric, text) to authenticated;
+
+-- Libera o dinheiro da venda: crédito pendente -> confirmado, apaga o endereço.
+create or replace function public.liberar_pedido_loja(p_pedido uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype;
+begin
+  select * into v from public.loja_pedidos where id = p_pedido for update;
+  if not found or v.status not in ('enviado','entregue') then return; end if;
+  update public.loja_pedidos
+     set status = 'liberado', liberado_em = now(), endereco = null
+   where id = v.id;
+  update public.wallet_entries set status = 'confirmado'
+   where id = v.wallet_entry_id and status = 'pendente';
+end $$;
+
+-- pg_cron a cada 5 min (supabase/lojinha-cron.sql). Idempotente.
+create or replace function public.processar_lojinha()
+returns void language plpgsql security definer set search_path = public as $$
+declare p record; i record; v_lance public.loja_lances%rowtype;
+begin
+  perform set_config('lojinha.sistema', '1', true);
+
+  -- 1) pedidos com prazo vencido
+  for p in
+    select o.*, it.modo from public.loja_pedidos o join public.loja_itens it on it.id = o.item_id
+    where o.status = 'aguardando_pagamento' and o.expira_em <= public.agora()
+    for update of o
+  loop
+    update public.loja_pedidos set status = 'cancelado' where id = p.id;
+    if p.modo = 'fixo' then
+      update public.loja_itens
+         set quantidade = quantidade + 1,
+             status = case when status = 'vendido' then 'ativo' else status end
+       where id = p.item_id;
+    else
+      -- vencedor que não pagou: fora deste leilão
+      update public.loja_lances set desclassificado = true
+       where item_id = p.item_id and cliente_id = p.comprador_id;
+    end if;
+  end loop;
+
+  -- 2) leilões encerrados sem pedido em andamento: próximo maior lance ou encerra
+  for i in
+    select it.* from public.loja_itens it
+    where it.modo = 'leilao' and it.status in ('ativo','vendido')
+      and it.termina_em <= public.agora()
+      and not exists (
+        select 1 from public.loja_pedidos o where o.item_id = it.id
+          and o.status in ('aguardando_pagamento','pago','enviado','entregue','liberado','estornado'))
+    for update
+  loop
+    select * into v_lance from public.loja_lances
+     where item_id = i.id and not desclassificado
+     order by valor desc, criado_em asc limit 1;
+    if found then
+      insert into public.loja_pedidos (item_id, profile_id, comprador_id, lance_id, valor, taxa_pct, expira_em)
+      values (i.id, i.profile_id, v_lance.cliente_id, v_lance.id, v_lance.valor,
+              public.taxa_loja(i.profile_id), public.agora() + interval '24 hours');
+      update public.loja_itens set status = 'vendido' where id = i.id;
+    else
+      update public.loja_itens set status = 'encerrado' where id = i.id;
+    end if;
+  end loop;
+
+  -- 3) liberação 7 dias depois de enviado/entregue
+  for p in
+    select id from public.loja_pedidos
+    where status in ('enviado','entregue')
+      and coalesce(enviado_em, entregue_em) + interval '7 days' <= public.agora()
+  loop
+    perform public.liberar_pedido_loja(p.id);
+  end loop;
+
+  perform set_config('lojinha.sistema', '', true);
+end $$;
+
+revoke all on function public.liberar_pedido_loja(uuid) from public, anon, authenticated;
+revoke all on function public.processar_lojinha() from public, anon, authenticated;
+grant execute on function public.processar_lojinha() to service_role;
