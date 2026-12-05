@@ -43,6 +43,17 @@ export async function getDestaques(): Promise<ProfileComCapa[]> {
   return comCapa(data ?? [])
 }
 
+/** As modelos ativas mais recentes, para a faixa "Novas no Studio". */
+export async function getNovidades(limite = 12): Promise<ProfileComCapa[]> {
+  const { data } = await supabase
+    .from('profiles')
+    .select(SELECT_COM_FOTOS)
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(limite)
+  return comCapa(data ?? [])
+}
+
 export interface FiltrosListagem {
   cidade?: string[]
   categoria?: string[]

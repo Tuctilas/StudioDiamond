@@ -4,10 +4,11 @@ import { SlidersHorizontal } from 'lucide-react'
 
 import { FolhaFiltros } from '#/components/FolhaFiltros'
 import { CardAnuncie } from '#/components/CardAnuncie'
+import { Novidades } from '#/components/Novidades'
 import { ProfileCard } from '#/components/ProfileCard'
 import { mostrarCardAnuncie } from '#/lib/perfil-ui'
 import { CIDADES } from '#/lib/cidades'
-import { getCategories, getFetiches, getProfiles } from '#/lib/queries'
+import { getCategories, getFetiches, getNovidades, getProfiles } from '#/lib/queries'
 
 interface BuscaParams {
   cidade?: string[]
@@ -51,7 +52,7 @@ export const Route = createFileRoute('/')({
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
     const faixa = PRECOS.find((p) => p.key === deps.preco)
-    const [perfis, categorias, fetiches] = await Promise.all([
+    const [perfis, categorias, fetiches, novidades] = await Promise.all([
       getProfiles({
         cidade: deps.cidade,
         categoria: deps.categoria,
@@ -62,8 +63,9 @@ export const Route = createFileRoute('/')({
       }),
       getCategories(),
       getFetiches(),
+      getNovidades(),
     ])
-    return { perfis, categorias, fetiches }
+    return { perfis, categorias, fetiches, novidades }
   },
   head: () => ({
     meta: [
@@ -79,7 +81,7 @@ export const Route = createFileRoute('/')({
 })
 
 function Home() {
-  const { perfis, categorias, fetiches } = Route.useLoaderData()
+  const { perfis, categorias, fetiches, novidades } = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
   const [folha, setFolha] = useState(false)
@@ -198,10 +200,21 @@ function Home() {
         <h1 className="mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl 2xl:text-6xl">
           As melhores acompanhantes <em className="text-gold-300 sm:block">do Brasil</em>
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink/70 2xl:max-w-lg 2xl:text-base">
+        <p className="mt-3 font-display text-xl italic text-gold-300 sm:text-2xl">
+          <span className="sr-only">Discrição, elegância e desejo.</span>
+          <span className="frase-viva" aria-hidden="true">
+            <span>Discrição.</span>
+            <span>Elegância.</span>
+            <span>Desejo.</span>
+          </span>
+        </p>
+        <p className="mx-auto mt-2 max-w-md text-[15px] text-ink/70 2xl:max-w-lg 2xl:text-base">
           Perfis verificados, com discrição e elegância. Escolha a cidade e use os filtros.
         </p>
       </section>
+
+      {/* NOVAS NO STUDIO — só na vitrine sem filtro */}
+      {ativos === 0 && <Novidades perfis={novidades} />}
 
       {/* CIDADE — filtro principal no topo */}
       <section aria-label="Escolha a cidade" className="mt-7">

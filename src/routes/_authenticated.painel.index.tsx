@@ -75,15 +75,7 @@ function Dashboard() {
         <p className="mt-1 text-sm text-muted">
           Ferramentas administrativas do Studio Diamond.
         </p>
-        {perfil.status === 'active' && (
-        <DisponivelAgora
-          ate={perfil.disponivel_ate}
-          onAlternar={alternarDisponivel}
-          erro={erroDisp}
-        />
-      )}
-
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-3">
           <Link
             to="/painel/admin"
             className="rounded-2xl border border-line bg-noir-900 p-6 transition hover:border-gold-500/50"
@@ -205,6 +197,14 @@ function Dashboard() {
           </span>
         )}
       </div>
+
+      {perfil.status === 'active' && (
+        <DisponivelAgora
+          ate={perfil.disponivel_ate}
+          onAlternar={alternarDisponivel}
+          erro={erroDisp}
+        />
+      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Link
