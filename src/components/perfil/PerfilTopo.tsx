@@ -5,6 +5,7 @@ import type { PlanoSlug } from '#/lib/supabase'
 import { fmtBRL } from '#/lib/supabase'
 
 import { IconeWhatsApp } from './IconeWhatsApp'
+import type { Rede } from './redes'
 
 /** Topo do perfil no estilo "Clube": capa, foto redonda, nome, números, preços e contato. */
 export function PerfilTopo({
@@ -19,6 +20,7 @@ export function PerfilTopo({
   podePresente,
   onPresente,
   verificado,
+  redes,
 }: {
   nome: string
   capa: { url: string; foco_x: number; foco_y: number } | null
@@ -31,6 +33,8 @@ export function PerfilTopo({
   podePresente: boolean
   onPresente: () => void
   verificado: boolean
+  /** redes sociais já com link absoluto */
+  redes: Rede[]
 }) {
   const foco = capa ? `${capa.foco_x}% ${capa.foco_y}%` : undefined
   const temPreco = precos.hora != null || precos.duasHoras != null || !!precos.pernoite
@@ -73,12 +77,45 @@ export function PerfilTopo({
           </span>
         </span>
 
-        <div className="flex min-h-[56px] justify-end pt-3">
+        {/* CONTATO E REDES: bolinhas discretas ao lado da foto, para não roubar a
+            atenção do perfil (no celular o WhatsApp também fica na barra de baixo) */}
+        <div className="flex min-h-[56px] items-center justify-end gap-2 pt-3">
+          {(whatsapp || redes.length > 0) && (
+            <div className="flex items-center gap-2">
+              {whatsapp && (
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp"
+                  title="WhatsApp"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-noir-950/70 text-emerald-400/70 transition hover:border-emerald-400/40 hover:text-emerald-300"
+                >
+                  <IconeWhatsApp className="h-[18px] w-[18px]" />
+                </a>
+              )}
+              {redes.map((r) => (
+                <a
+                  key={r.nome}
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={r.nome}
+                  title={r.nome}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-noir-950/70 text-ink/55 transition hover:border-gold-500/40 hover:text-gold-300"
+                >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+                    <path d={r.path} />
+                  </svg>
+                </a>
+              ))}
+            </div>
+          )}
           {podePresente && (
             <button
               type="button"
               onClick={onPresente}
-              className="hidden min-h-[44px] items-center gap-2 rounded-full border border-gold-500/40 px-4 text-sm text-gold-300 transition hover:bg-gold-500/10 md:inline-flex"
+              className="hidden min-h-[40px] items-center gap-2 rounded-full border border-gold-500/30 px-4 text-sm text-gold-300/90 transition hover:bg-gold-500/10 md:inline-flex"
             >
               <Gift className="h-4 w-4" /> Enviar presente
             </button>
@@ -142,18 +179,6 @@ export function PerfilTopo({
           </div>
         )}
 
-        {/* CONTATO (no celular fica na barra fixa) */}
-        {whatsapp && (
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 hidden min-h-[52px] items-center gap-2 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#128C7E] px-7 font-semibold text-white transition hover:brightness-110 md:inline-flex"
-          >
-            <IconeWhatsApp className="h-5 w-5" />
-            Falar no WhatsApp
-          </a>
-        )}
       </div>
     </section>
   )

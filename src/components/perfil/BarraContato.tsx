@@ -20,7 +20,7 @@ export function BarraContato({
           href={whatsapp}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#25D366] to-[#128C7E] font-semibold text-white"
+          className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-2xl border border-emerald-400/25 bg-noir-950/80 font-semibold text-emerald-300/90"
         >
           <IconeWhatsApp className="h-5 w-5" />
           WhatsApp

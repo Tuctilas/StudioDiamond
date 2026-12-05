@@ -17,6 +17,7 @@ const base: Props = {
   podePresente: true,
   onPresente: () => {},
   verificado: false,
+  redes: [],
 }
 
 afterEach(() => cleanup())
@@ -65,5 +66,30 @@ describe('PerfilTopo', () => {
     unmount()
     render(<PerfilTopo {...base} verificado />)
     expect(screen.getByLabelText('Perfil verificado')).toBeTruthy()
+  })
+
+  it('WhatsApp e redes viram bolinhas discretas só com o ícone, lado a lado', () => {
+    render(
+      <PerfilTopo
+        {...base}
+        redes={[
+          { nome: 'Instagram', url: 'https://instagram.com/valentina', path: 'M0 0' },
+          { nome: 'Telegram', url: 'https://t.me/valentina', path: 'M0 0' },
+        ]}
+      />,
+    )
+    expect(screen.queryByText(/Falar no WhatsApp/)).toBeNull()
+    const whats = screen.getByRole('link', { name: 'WhatsApp' })
+    expect(whats.getAttribute('href')).toBe('https://wa.me/5511999999999')
+    expect(whats.className).toContain('rounded-full')
+    const insta = screen.getByRole('link', { name: 'Instagram' })
+    expect(insta.getAttribute('href')).toBe('https://instagram.com/valentina')
+    expect(insta.parentElement).toBe(whats.parentElement)
+    expect(screen.getByRole('link', { name: 'Telegram' })).toBeTruthy()
+  })
+
+  it('sem WhatsApp e sem redes não mostra bolinha nenhuma', () => {
+    render(<PerfilTopo {...base} whatsapp={null} />)
+    expect(screen.queryByRole('link')).toBeNull()
   })
 })
