@@ -121,7 +121,7 @@ select:not([multiple]) {
 }
 
 /* ===================== AMBIENTE / PALCO (do site antigo) ===================== */
-/* camada de luzes/fumaça/dançarina, sempre atrás do conteúdo */
+/* palco: dançarina sob holofote, cortinas de veludo, anel de neon e luzes de lounge — sempre atrás do conteúdo */
 .ambient {
   position: fixed;
   inset: 0;
@@ -137,7 +137,7 @@ select:not([multiple]) {
   height: 100%;
   object-fit: cover;
   opacity: 0.96;
-  filter: contrast(1.25) saturate(1.12) brightness(0.6);
+  filter: brightness(0.52) contrast(1.4) sepia(0.5) saturate(1.25);
   /* O vídeo é vertical (9:16). Em tela mais larga que isso ele fica inteiro,
      na altura da tela, com as laterais esfumadas na névoa — antes era esticado
      até cobrir a largura e cortava cabeça e pernas. */
@@ -159,36 +159,6 @@ select:not([multiple]) {
     mask-image: none;
   }
 }
-/* 2) fumaça em vídeo, soma luz por cima (só desktop, é pesada) */
-.smoke-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: screen;
-  opacity: 0.42;
-  /* fumaça cinza → fumaça de palco iluminada em dourado */
-  filter: sepia(0.85) saturate(1.6) hue-rotate(-8deg) brightness(0.95);
-}
-/* 3) névoa em CSS — base leve de fumaça (vale até sem o vídeo) */
-.fog {
-  position: absolute;
-  inset: -12%;
-  mix-blend-mode: screen;
-  opacity: 0.55;
-  filter: blur(34px);
-  background:
-    radial-gradient(40% 30% at 20% 72%, rgba(180, 140, 80, 0.2), transparent 60%),
-    radial-gradient(46% 34% at 76% 64%, rgba(190, 145, 85, 0.16), transparent 60%),
-    radial-gradient(52% 42% at 50% 88%, rgba(150, 110, 60, 0.18), transparent 60%);
-  animation: fog 26s ease-in-out infinite;
-  will-change: transform;
-}
-@keyframes fog {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(4%, -3%) scale(1.08); }
-}
 /* 4) escurecimento p/ o texto ficar legível (mais leve no meio, mostra a silhueta) */
 .stage-tint {
   position: absolute;
@@ -202,13 +172,13 @@ select:not([multiple]) {
   position: absolute;
   top: -10%;
   left: 50%;
-  width: 140vmin;
+  width: 95vmin;
   height: 125%;
   transform: translateX(-50%);
   transform-origin: 50% 0;
   mix-blend-mode: screen;
-  filter: blur(28px);
-  opacity: 0.75;
+  filter: blur(16px);
+  opacity: 1;
   background: conic-gradient(
     from 180deg at 50% 0%,
     transparent 0deg 162deg,
@@ -235,49 +205,92 @@ select:not([multiple]) {
 .gold-wash {
   position: absolute;
   inset: 0;
+  opacity: 0.55;
   mix-blend-mode: screen;
   background:
     radial-gradient(92% 70% at 50% 24%, rgba(201, 162, 78, 0.42), transparent 62%),
     radial-gradient(80% 60% at 50% 104%, rgba(150, 110, 40, 0.5), transparent 60%);
 }
-/* 6) orbs de luz dourados */
-.orb {
+/* 6) cortinas de veludo vinho nas laterais (show privé) */
+.cortina { position: absolute; inset: 0; }
+.cortina::before,
+.cortina::after {
+  content: '';
   position: absolute;
-  border-radius: 50%;
-  filter: blur(85px);
+  top: 0;
+  bottom: 0;
+  width: 30vw;
+  background:
+    linear-gradient(180deg, rgba(201, 162, 78, 0.22), transparent 35%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(90deg, #170508 0, #4e1520 1.4vw, #2a0910 2.8vw, #120306 4vw);
+}
+.cortina::before {
+  left: 0;
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent);
+  mask-image: linear-gradient(90deg, #000 45%, transparent);
+}
+.cortina::after {
+  right: 0;
+  -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent);
+  mask-image: linear-gradient(270deg, #000 45%, transparent);
+}
+/* 7) brilho do holofote no chão do palco */
+.chao {
+  position: absolute;
+  left: 50%;
+  bottom: -8vh;
+  width: 80vmin;
+  height: 26vmin;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(244, 217, 138, 0.32), transparent);
+  filter: blur(18px);
   mix-blend-mode: screen;
-  will-change: transform, opacity;
 }
-.orb.a {
-  width: clamp(440px, 32vw, 900px);
-  height: clamp(440px, 32vw, 900px);
-  background: radial-gradient(circle, #c9a24e, transparent 66%);
-  top: -90px;
-  left: -60px;
-  animation: drift1 17s ease-in-out infinite;
+/* 8) anel de neon dourado atrás da dançarina */
+.halo {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 64vmin;
+  height: 64vmin;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(244, 217, 138, 0.7);
+  box-shadow: 0 0 28px rgba(224, 189, 107, 0.55), inset 0 0 28px rgba(224, 189, 107, 0.3);
+  animation: halo 6s ease-in-out infinite;
 }
-.orb.b {
-  width: clamp(360px, 26vw, 760px);
-  height: clamp(360px, 26vw, 760px);
-  background: radial-gradient(circle, #8a6d2f, transparent 66%);
-  bottom: -90px;
-  right: -50px;
-  animation: drift2 21s ease-in-out infinite;
+@keyframes halo {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
 }
-@keyframes drift1 {
-  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; }
-  50% { transform: translate(50px, 40px) scale(1.18); opacity: 0.85; }
+/* 9) luzes desfocadas de lounge */
+.bokeh {
+  position: absolute;
+  inset: -5%;
+  mix-blend-mode: screen;
+  filter: blur(4px);
+  background:
+    radial-gradient(circle at 10% 22%, rgba(244, 217, 138, 0.35), transparent 2.6vmin),
+    radial-gradient(circle at 22% 70%, rgba(224, 189, 107, 0.25), transparent 4vmin),
+    radial-gradient(circle at 34% 12%, rgba(244, 217, 138, 0.2), transparent 1.8vmin),
+    radial-gradient(circle at 70% 18%, rgba(224, 189, 107, 0.3), transparent 3.2vmin),
+    radial-gradient(circle at 84% 58%, rgba(244, 217, 138, 0.28), transparent 4.4vmin),
+    radial-gradient(circle at 92% 30%, rgba(201, 162, 78, 0.25), transparent 2vmin),
+    radial-gradient(circle at 62% 86%, rgba(244, 217, 138, 0.2), transparent 3vmin),
+    radial-gradient(circle at 6% 88%, rgba(224, 189, 107, 0.22), transparent 3.6vmin);
+  animation: bokeh 28s ease-in-out infinite alternate;
 }
-@keyframes drift2 {
-  0%, 100% { transform: translate(0, 0) scale(1.05); opacity: 0.5; }
-  50% { transform: translate(-40px, -30px) scale(0.9); opacity: 0.78; }
+@keyframes bokeh {
+  from { transform: translate(0, 0); }
+  to { transform: translate(2%, -3%); }
 }
 @media (max-width: 760px) {
-  .smoke-video { display: none; } /* economiza dados móveis */
   .dancer-video { opacity: 0.85; }
+  .cortina::before,
+  .cortina::after { width: 18vw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fog, .orb, .spot { animation: none; }
+  .spot, .halo, .bokeh { animation: none; }
 }
 /* conteúdo acima do ambiente (.ambient é fixed z-0 e vem antes no DOM).
    Sem z-index aqui: z-index criaria um contexto que prende as barras fixas e a
