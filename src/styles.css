@@ -136,8 +136,8 @@ select:not([multiple]) {
   top: 0;
   height: 100%;
   object-fit: cover;
-  opacity: 0.9;
-  filter: brightness(0.4) contrast(1.4) sepia(0.5) saturate(1.2);
+  opacity: 0.85;
+  filter: brightness(0.34) contrast(1.4) sepia(0.5) saturate(1.15);
   /* O vídeo é vertical (9:16). Em tela mais larga que isso ele fica inteiro,
      na altura da tela, com as laterais esfumadas na névoa — antes era esticado
      até cobrir a largura e cortava cabeça e pernas. */
@@ -178,7 +178,7 @@ select:not([multiple]) {
   transform-origin: 50% 0;
   mix-blend-mode: screen;
   filter: blur(16px);
-  opacity: 0.75;
+  opacity: 0.5;
   background: conic-gradient(
     from 180deg at 50% 0%,
     transparent 0deg 162deg,
@@ -199,13 +199,13 @@ select:not([multiple]) {
 .vinheta {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 72% 115% at 50% 45%, transparent 48%, rgba(8, 5, 7, 0.94) 100%);
+  background: radial-gradient(ellipse 70% 112% at 50% 45%, transparent 40%, rgba(6, 4, 5, 0.97) 100%);
 }
 /* 5) banho de luz dourada ambiente */
 .gold-wash {
   position: absolute;
   inset: 0;
-  opacity: 0.26;
+  opacity: 0.16;
   mix-blend-mode: screen;
   background:
     radial-gradient(92% 70% at 50% 24%, rgba(201, 162, 78, 0.42), transparent 62%),
@@ -221,7 +221,7 @@ select:not([multiple]) {
   bottom: 0;
   width: 30vw;
   background:
-    linear-gradient(180deg, rgba(201, 162, 78, 0.14), transparent 35%, rgba(0, 0, 0, 0.65) 100%),
+    linear-gradient(180deg, rgba(201, 162, 78, 0.08), rgba(5, 3, 4, 0.35) 35%, rgba(0, 0, 0, 0.75) 100%),
     repeating-linear-gradient(90deg, #110306 0, #3a0f17 1.4vw, #1f070c 2.8vw, #0c0204 4vw);
 }
 .cortina::before {
@@ -260,7 +260,7 @@ select:not([multiple]) {
   width: 80vmin;
   height: 26vmin;
   transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(244, 217, 138, 0.22), transparent);
+  background: radial-gradient(closest-side, rgba(244, 217, 138, 0.1), transparent);
   filter: blur(18px);
   mix-blend-mode: screen;
 }
@@ -275,8 +275,8 @@ select:not([multiple]) {
   height: min(64vmin, 36vw);
   transform: translate(-50%, -50%);
   border-radius: 50%;
-  border: 1.5px solid rgba(244, 217, 138, 0.7);
-  box-shadow: 0 0 28px rgba(224, 189, 107, 0.55), inset 0 0 28px rgba(224, 189, 107, 0.3);
+  border: 1.5px solid rgba(244, 217, 138, 0.55);
+  box-shadow: 0 0 24px rgba(224, 189, 107, 0.4), inset 0 0 24px rgba(224, 189, 107, 0.2);
   animation: halo 6s ease-in-out infinite;
 }
 @keyframes halo {
