@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { BadgeCheck } from 'lucide-react'
 
 import { cidadePorSlug } from '#/lib/cidades'
+import { estaDisponivel } from '#/lib/perfil-ui'
 import { PLANO_SELO, planoPorSlug } from '#/lib/planos'
 import { fmtBRL } from '#/lib/supabase'
 import type { ProfileComCapa } from '#/lib/queries'
@@ -38,6 +39,12 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
           <div className="flex h-full w-full items-center justify-center bg-noir-700 text-xs uppercase tracking-widest text-muted">
             [ foto ]
           </div>
+        )}
+        {estaDisponivel(p.disponivel_ate, new Date()) && (
+          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-noir-950/75 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 shadow backdrop-blur-sm">
+            <span className="ponto-vivo" aria-hidden="true" />
+            Disponível agora
+          </span>
         )}
         {plano ? (
           <span

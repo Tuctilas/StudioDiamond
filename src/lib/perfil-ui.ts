@@ -49,3 +49,24 @@ export function podeReceberPresente(planoSlug: string | null | undefined): boole
 export function mostrarCardAnuncie(total: number): boolean {
   return total > 0 && total < 12
 }
+
+/** "Disponível agora": a modelo marca no painel e o selo vale até `disponivel_ate`. */
+export function estaDisponivel(disponivelAte: string | null | undefined, agora: Date): boolean {
+  if (!disponivelAte) return false
+  return new Date(disponivelAte).getTime() > agora.getTime()
+}
+
+/** Quadros desfocados da prévia VIP. O conteúdo VIP é privado (nunca sai do bucket
+ *  sem assinatura), então a prévia usa as fotos públicas do perfil, desfocadas. */
+export function previasVip(
+  fotos: Array<{ url: string; tipo: 'image' | 'video' }>,
+  total: number,
+  max = 6,
+): { urls: Array<string | null>; resto: number } {
+  const quadros = Math.min(Math.max(total, 0), max)
+  const imagens = fotos.filter((f) => f.tipo !== 'video').map((f) => f.url)
+  const urls = Array.from({ length: quadros }, (_, i) =>
+    imagens.length ? imagens[i % imagens.length] : null,
+  )
+  return { urls, resto: Math.max(total - quadros, 0) }
+}

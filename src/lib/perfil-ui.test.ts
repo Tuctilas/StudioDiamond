@@ -4,9 +4,11 @@ import {
   abasDoPerfil,
   contagemMidias,
   destinoConta,
+  estaDisponivel,
   itensGaleria,
   mostrarCardAnuncie,
   podeReceberPresente,
+  previasVip,
 } from './perfil-ui'
 
 describe('abasDoPerfil', () => {
@@ -88,5 +90,48 @@ describe('mostrarCardAnuncie', () => {
   it('some com a grade cheia (12+) e sem perfis (o aviso de vazio já existe)', () => {
     expect(mostrarCardAnuncie(12)).toBe(false)
     expect(mostrarCardAnuncie(0)).toBe(false)
+  })
+})
+
+describe('estaDisponivel', () => {
+  const agora = new Date('2026-12-05T20:00:00Z')
+
+  it('mostra disponível enquanto o horário marcado ainda não passou', () => {
+    expect(estaDisponivel('2026-12-05T22:00:00Z', agora)).toBe(true)
+  })
+
+  it('some quando o horário já passou', () => {
+    expect(estaDisponivel('2026-12-05T19:59:00Z', agora)).toBe(false)
+  })
+
+  it('não mostra sem horário marcado (ou coluna ainda inexistente)', () => {
+    expect(estaDisponivel(null, agora)).toBe(false)
+    expect(estaDisponivel(undefined, agora)).toBe(false)
+  })
+})
+
+describe('previasVip', () => {
+  const fotos = [
+    { url: 'a.jpg', tipo: 'image' as const },
+    { url: 'v.mp4', tipo: 'video' as const },
+    { url: 'b.jpg', tipo: 'image' as const },
+  ]
+
+  it('sem conteúdo VIP não mostra prévia nenhuma', () => {
+    expect(previasVip(fotos, 0)).toEqual({ urls: [], resto: 0 })
+  })
+
+  it('um quadro por conteúdo, só com fotos (nunca vídeo), repetindo se faltar foto', () => {
+    expect(previasVip(fotos, 3)).toEqual({ urls: ['a.jpg', 'b.jpg', 'a.jpg'], resto: 0 })
+  })
+
+  it('no máximo 6 quadros; o que passar vira "+N"', () => {
+    const r = previasVip(fotos, 20)
+    expect(r.urls).toHaveLength(6)
+    expect(r.resto).toBe(14)
+  })
+
+  it('sem foto pública os quadros ficam vazios (só o cadeado)', () => {
+    expect(previasVip([], 2)).toEqual({ urls: [null, null], resto: 0 })
   })
 })

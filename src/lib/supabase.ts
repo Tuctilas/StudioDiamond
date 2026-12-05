@@ -49,6 +49,8 @@ export interface Profile {
   vip_ativo: boolean
   vip_preco: number | null
   capa_video_url: string | null
+  /** até quando mostra "Disponível agora" (ver supabase/disponivel-agora.sql) */
+  disponivel_ate?: string | null
   rede_instagram: string | null
   rede_twitter: string | null
   rede_tiktok: string | null

@@ -50,4 +50,16 @@ describe('ProfileCard', () => {
     await renderCard(perfil(true))
     expect(screen.getByLabelText('Perfil verificado')).toBeTruthy()
   })
+
+  it('mostra "Disponível agora" enquanto o horário marcado não passou', async () => {
+    const daqui2h = new Date(Date.now() + 2 * 3600_000).toISOString()
+    await renderCard({ ...perfil(false), disponivel_ate: daqui2h } as ProfileComCapa)
+    expect(screen.getByText('Disponível agora')).toBeTruthy()
+  })
+
+  it('não mostra "Disponível agora" quando o horário já passou', async () => {
+    const ha1h = new Date(Date.now() - 3600_000).toISOString()
+    await renderCard({ ...perfil(false), disponivel_ate: ha1h } as ProfileComCapa)
+    expect(screen.queryByText('Disponível agora')).toBeNull()
+  })
 })
