@@ -18,6 +18,7 @@ export function PerfilTopo({
   whatsapp,
   podePresente,
   onPresente,
+  verificado,
 }: {
   nome: string
   capa: { url: string; foco_x: number; foco_y: number } | null
@@ -29,6 +30,7 @@ export function PerfilTopo({
   whatsapp: string | null
   podePresente: boolean
   onPresente: () => void
+  verificado: boolean
 }) {
   const foco = capa ? `${capa.foco_x}% ${capa.foco_y}%` : undefined
   const temPreco = precos.hora != null || precos.duasHoras != null || !!precos.pernoite
@@ -87,7 +89,9 @@ export function PerfilTopo({
         <div className="mt-3 flex items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <h1 className="truncate font-display text-3xl text-gold-300 sm:text-4xl">{nome}</h1>
-            <BadgeCheck className="h-5 w-5 shrink-0 text-gold-400" aria-label="Perfil verificado" />
+            {verificado && (
+              <BadgeCheck className="h-5 w-5 shrink-0 text-gold-400" aria-label="Perfil verificado" />
+            )}
           </div>
           {plano && (
             <span

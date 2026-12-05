@@ -58,7 +58,7 @@ export function ElogiosModelo({
     'campo'
 
   return (
-    <section className="mt-16 border-t border-line pt-12">
+    <section>
       <h2 className="font-display text-3xl">Elogios sobre {nome} ✨</h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">
         Viveu um momento especial com {nome}? Registre seu elogio. Este não é um canal de contato —

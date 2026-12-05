@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { abasDoPerfil, contagemMidias, destinoConta, podeReceberPresente } from './perfil-ui'
+import { abasDoPerfil, contagemMidias, destinoConta, itensGaleria, podeReceberPresente } from './perfil-ui'
 
 describe('abasDoPerfil', () => {
   it('mostra todas as abas, na ordem fixa, quando há VIP e presentes', () => {
@@ -54,5 +54,20 @@ describe('podeReceberPresente', () => {
   it('libera presente só para ouro, diamante e ruby', () => {
     expect(['ouro', 'diamante', 'ruby'].every(podeReceberPresente)).toBe(true)
     expect([null, undefined, 'prata'].some(podeReceberPresente)).toBe(false)
+  })
+})
+
+describe('itensGaleria', () => {
+  const foto = { id: 'f1', url: 'https://x/f1.jpg', tipo: 'image' as const, tamanho: 'pequeno', foco_x: 50, foco_y: 20 }
+
+  it('põe o vídeo de capa como primeiro item grande da galeria', () => {
+    const itens = itensGaleria([foto], 'https://x/capa.mp4')
+    expect(itens).toHaveLength(2)
+    expect(itens[0]).toMatchObject({ url: 'https://x/capa.mp4', tipo: 'video', tamanho: 'grande' })
+    expect(itens[1]).toBe(foto)
+  })
+
+  it('sem vídeo de capa devolve só as fotos', () => {
+    expect(itensGaleria([foto], null)).toEqual([foto])
   })
 })

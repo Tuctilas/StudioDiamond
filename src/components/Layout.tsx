@@ -121,7 +121,7 @@ export function Header() {
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-line pb-24 pt-10 text-sm text-muted md:pb-10">
+    <footer className="mt-16 border-t border-line pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-10 text-sm text-muted md:pb-10">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
         <div>
           © {new Date().getFullYear()} Studio Diamond · Anúncios +18 · Todas

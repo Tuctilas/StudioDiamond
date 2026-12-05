@@ -242,10 +242,18 @@ select:not([multiple]) {
 @media (prefers-reduced-motion: reduce) {
   .fog, .orb { animation: none; }
 }
-/* conteúdo acima do ambiente */
-main, header, footer {
+/* conteúdo acima do ambiente (.ambient é fixed z-0 e vem antes no DOM).
+   Sem z-index aqui: z-index criaria um contexto que prende as barras fixas e a
+   folha de filtros dentro do <main> abaixo do rodapé e do menu inferior.
+   O <header> usa as próprias classes (sticky top-0 z-50). */
+main, footer {
   position: relative;
-  z-index: 1;
+}
+/* celular, perfil: rodapé termina acima da barra do WhatsApp + menu inferior */
+@media (max-width: 767px) {
+  body:has([data-barra-contato]) footer {
+    padding-bottom: calc(9.5rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* proteção de mídia: dificulta arrastar / salvar / baixar fotos e vídeos */

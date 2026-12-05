@@ -11,7 +11,7 @@ import { PerfilTopo } from '#/components/perfil/PerfilTopo'
 import { VipArea } from '#/components/VipArea'
 import { cidadePorSlug } from '#/lib/cidades'
 import { planoPorSlug } from '#/lib/planos'
-import { abasDoPerfil, contagemMidias, podeReceberPresente } from '#/lib/perfil-ui'
+import { abasDoPerfil, contagemMidias, itensGaleria, podeReceberPresente } from '#/lib/perfil-ui'
 import type { AbaPerfil } from '#/lib/perfil-ui'
 import { getElogiosPublicos, getProfileBySlug } from '#/lib/queries'
 import { GRUPOS_CARAC, waLink } from '#/lib/supabase'
@@ -137,11 +137,13 @@ function Perfil() {
     .filter(Boolean)
     .join(' — ')
 
+  const galeria = itensGaleria(p.fotos, p.capa_video_url)
+
   const fotos = (
     <div>
-      {p.fotos.length > 0 ? (
+      {galeria.length > 0 ? (
         <div className="grid grid-flow-dense grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
-          {p.fotos.map((f) => (
+          {galeria.map((f) => (
             <GaleriaItem
               key={f.id}
               src={f.url}
@@ -258,10 +260,11 @@ function Perfil() {
         plano={plano ? { slug: plano.slug, nome: plano.nome } : null}
         local={local}
         precos={{ hora: p.preco_hora, duasHoras: p.preco_2h, pernoite: p.preco_pernoite }}
-        contagem={{ ...contagemMidias(p.fotos), elogios: p.elogios.length }}
+        contagem={{ ...contagemMidias(galeria), elogios: p.elogios.length }}
         whatsapp={whats || null}
         podePresente={podePresente}
         onPresente={abrirPresentes}
+        verificado={p.verificado}
       />
 
       <div ref={abasRef} className="mt-6 scroll-mt-16 px-4 md:scroll-mt-20 md:px-0">

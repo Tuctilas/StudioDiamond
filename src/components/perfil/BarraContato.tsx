@@ -14,7 +14,7 @@ export function BarraContato({
 }) {
   if (!whatsapp && !podePresente) return null
   return (
-    <div className="vidro fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-40 flex gap-2 border-x-0 p-3 md:hidden">
+    <div data-barra-contato className="vidro fixed inset-x-0 bottom-[calc(56px+env(safe-area-inset-bottom))] z-40 flex gap-2 border-x-0 p-3 md:hidden">
       {whatsapp && (
         <a
           href={whatsapp}

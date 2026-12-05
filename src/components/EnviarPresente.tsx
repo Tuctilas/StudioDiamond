@@ -142,7 +142,7 @@ export function EnviarPresente({
   }
 
   return (
-    <section className="mt-10 rounded-3xl border border-gold-500/30 bg-gradient-to-b from-gold-500/10 to-noir-900/40 p-6">
+    <section className="rounded-3xl border border-gold-500/30 bg-gradient-to-b from-gold-500/10 to-noir-900/40 p-6">
       <h2 className="font-display text-2xl text-gold-300">🎁 Enviar um presente</h2>
       <p className="mt-1 text-sm text-muted">
         Mande uma joia para {nome} com um recado. Ela pode te responder.

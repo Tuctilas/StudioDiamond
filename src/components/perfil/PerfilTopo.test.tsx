@@ -16,6 +16,7 @@ const base: Props = {
   whatsapp: 'https://wa.me/5511999999999',
   podePresente: true,
   onPresente: () => {},
+  verificado: false,
 }
 
 afterEach(() => cleanup())
@@ -56,5 +57,13 @@ describe('PerfilTopo', () => {
   it('sem presente não mostra o botão Enviar presente', () => {
     render(<PerfilTopo {...base} podePresente={false} />)
     expect(screen.queryByRole('button', { name: /Enviar presente/ })).toBeNull()
+  })
+
+  it('só mostra o selo de verificado quando o perfil é verificado', () => {
+    const { unmount } = render(<PerfilTopo {...base} verificado={false} />)
+    expect(screen.queryByLabelText('Perfil verificado')).toBeNull()
+    unmount()
+    render(<PerfilTopo {...base} verificado />)
+    expect(screen.getByLabelText('Perfil verificado')).toBeTruthy()
   })
 })

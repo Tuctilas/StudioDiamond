@@ -55,7 +55,9 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir-950 via-noir-950/70 to-transparent p-3 pt-14 sm:p-4">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="truncate font-display text-lg text-gold-300 sm:text-xl">{p.nome_exibicao}</span>
-            <BadgeCheck className="h-4 w-4 shrink-0 text-gold-400" aria-label="Perfil verificado" />
+            {p.verificado && (
+              <BadgeCheck className="h-4 w-4 shrink-0 text-gold-400" aria-label="Perfil verificado" />
+            )}
           </div>
           <div className="mt-0.5 flex items-end justify-between gap-2 text-xs text-ink/70">
             <span className="min-w-0 truncate">

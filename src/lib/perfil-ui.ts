@@ -23,6 +23,19 @@ export function contagemMidias(fotos: Array<{ tipo: 'image' | 'video' }>): {
   return { fotos: fotos.length - videos, videos }
 }
 
+/** Itens da galeria: o vídeo de capa (upload próprio) entra primeiro, grande e com
+ *  controles, para continuar assistível como antes; depois as fotos. */
+export function itensGaleria<T extends { tipo: 'image' | 'video' }>(
+  fotos: T[],
+  capaVideoUrl: string | null,
+): Array<T | { id: string; url: string; tipo: 'video'; tamanho: 'grande'; foco_x: number; foco_y: number }> {
+  if (!capaVideoUrl) return fotos
+  return [
+    { id: 'capa-video', url: capaVideoUrl, tipo: 'video', tamanho: 'grande', foco_x: 50, foco_y: 50 },
+    ...fotos,
+  ]
+}
+
 export function destinoConta(logado: boolean): '/painel' | '/auth' {
   return logado ? '/painel' : '/auth'
 }
