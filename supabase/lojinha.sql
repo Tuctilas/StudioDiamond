@@ -1,0 +1,226 @@
+-- ============================================================
+--  LOJINHA da modelo: itens à venda (preço fixo ou leilão), lances
+--  e pedidos pagos por Pix (Asaas). O dinheiro fica PENDENTE na
+--  carteira até a entrega. Toda regra de dinheiro e de leilão mora
+--  nas funções abaixo (security definer); o navegador só lê e chama RPC.
+--  Spec: docs/superpowers/specs/2026-12-05-lojinha-design.md
+--  Testes: supabase/lojinha.test.ts (PGlite). Idempotente.
+--  Depende de: schema.sql (has_role, profiles), vip.sql (eh_dono, wallet_entries).
+-- ============================================================
+
+-- Relógio das regras da lojinha. Em produção é now(); nos testes dá para travar.
+create or replace function public.agora()
+returns timestamptz language sql stable as $$
+  select coalesce(nullif(current_setting('teste.agora', true), '')::timestamptz, now());
+$$;
+
+-- Tira telefone, @usuario e link (vender por fora do site). Mesma regra do
+-- sanitizarRecado da Edge Function asaas-criar-cobranca.
+create or replace function public.limpar_contato(t text)
+returns text language plpgsql immutable as $$
+declare m text[];
+begin
+  if t is null then return null; end if;
+  t := regexp_replace(t, 'https?://\S+', '•••', 'gi');
+  t := regexp_replace(t, '@[A-Za-z0-9._]{2,}', '•••', 'g');
+  for m in select regexp_matches(t, '\d[\d\s().-]{6,}\d', 'g') loop
+    if length(regexp_replace(m[1], '\D', '', 'g')) >= 8 then
+      t := replace(t, m[1], '•••');
+    end if;
+  end loop;
+  return left(btrim(t), 1000);
+end $$;
+
+-- Pode vender: plano Ouro, Diamante ou Ruby e perfil publicado.
+create or replace function public.pode_vender(p_profile uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.profiles
+    where id = p_profile and plano in ('ouro','diamante','ruby') and status = 'active'
+  );
+$$;
+
+-- 1) Itens
+create table if not exists public.loja_itens (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.profiles(id) on delete cascade,
+  nome text not null check (char_length(nome) between 2 and 80),
+  descricao text check (char_length(descricao) <= 1000),
+  fotos text[] not null default '{}' check (cardinality(fotos) <= 4),
+  modo text not null check (modo in ('fixo','leilao')),
+  preco numeric,
+  quantidade int not null default 1 check (quantidade >= 0),
+  lance_inicial numeric,
+  duracao_dias int,
+  termina_em timestamptz,
+  entrega_encontro boolean not null default false,
+  entrega_correios boolean not null default false,
+  status text not null default 'rascunho'
+    check (status in ('rascunho','em_analise','ativo','recusado','pausado','vendido','encerrado')),
+  motivo_recusa text,
+  criado_em timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  constraint loja_itens_entrega check (entrega_encontro or entrega_correios),
+  constraint loja_itens_fixo check (modo <> 'fixo' or (preco is not null and preco > 0)),
+  constraint loja_itens_leilao check (
+    modo <> 'leilao' or (
+      lance_inicial is not null and lance_inicial > 0
+      and duracao_dias is not null and duracao_dias between 1 and 7
+      and quantidade = 1
+    )
+  )
+);
+create index if not exists loja_itens_profile_idx on public.loja_itens(profile_id, status);
+create index if not exists loja_itens_fim_idx on public.loja_itens(termina_em) where modo = 'leilao' and status = 'ativo';
+
+-- 2) Lances
+create table if not exists public.loja_lances (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid not null references public.loja_itens(id) on delete cascade,
+  cliente_id uuid not null references auth.users(id) on delete cascade,
+  valor numeric not null check (valor > 0),
+  apelido text,
+  desclassificado boolean not null default false,
+  criado_em timestamptz not null default now()
+);
+create index if not exists loja_lances_item_idx on public.loja_lances(item_id, valor desc);
+
+-- 3) Pedidos (compra no fixo ou vencedor do leilão)
+create table if not exists public.loja_pedidos (
+  id uuid primary key default gen_random_uuid(),
+  item_id uuid not null references public.loja_itens(id) on delete restrict,
+  profile_id uuid not null references public.profiles(id) on delete restrict,
+  comprador_id uuid not null references auth.users(id) on delete restrict,
+  lance_id uuid references public.loja_lances(id),
+  valor numeric not null check (valor > 0),
+  taxa_pct numeric not null check (taxa_pct >= 0 and taxa_pct <= 100),
+  entrega text check (entrega in ('encontro','correios')),
+  endereco jsonb,
+  rastreio text,
+  status text not null default 'aguardando_pagamento'
+    check (status in ('aguardando_pagamento','pago','enviado','entregue','liberado',
+                      'cancelado','pago_cancelado','estornado')),
+  expira_em timestamptz not null,
+  asaas_payment_id text unique,
+  wallet_entry_id uuid references public.wallet_entries(id),
+  criado_em timestamptz not null default now(),
+  pago_em timestamptz,
+  enviado_em timestamptz,
+  entregue_em timestamptz,
+  liberado_em timestamptz
+);
+create index if not exists loja_pedidos_comprador_idx on public.loja_pedidos(comprador_id, criado_em desc);
+create index if not exists loja_pedidos_profile_idx on public.loja_pedidos(profile_id, criado_em desc);
+create index if not exists loja_pedidos_status_idx on public.loja_pedidos(status, expira_em);
+
+-- Lances visíveis a todos, sem quem deu (apelido mascarado).
+create or replace view public.loja_lances_publicos as
+  select l.item_id, l.valor, l.criado_em,
+         case when char_length(coalesce(l.apelido, '')) < 3 then '•••'
+              else left(l.apelido, 1) || '•••' || right(l.apelido, 1) end as apelido_mascarado
+  from public.loja_lances l
+  join public.loja_itens i on i.id = l.item_id
+  where i.status in ('ativo','vendido','encerrado') and not l.desclassificado;
+
+-- Item já tem lance / pedido? (security definer: o RLS esconde lances e pedidos de outros)
+create or replace function public.item_tem_lance(p_item uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.loja_lances where item_id = p_item);
+$$;
+create or replace function public.item_tem_pedido(p_item uuid)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.loja_pedidos where item_id = p_item);
+$$;
+
+-- 4) Proteção dos itens: a dona não se auto-aprova, edição de item publicado volta
+--    para análise e leilão com lance fica congelado. Funções do sistema marcam
+--    lojinha.sistema = '1' para mudar status (vendido, encerrado...).
+create or replace function public.proteger_item_loja()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_livre boolean := coalesce(current_setting('lojinha.sistema', true), '') = '1'
+    or auth.uid() is null
+    or public.has_role(auth.uid(), 'admin');
+begin
+  new.nome := public.limpar_contato(new.nome);
+  new.descricao := public.limpar_contato(new.descricao);
+  new.atualizado_em := now();
+  if new.modo = 'leilao' then new.quantidade := 1; end if;
+
+  if tg_op = 'INSERT' then
+    if not v_livre then
+      if new.status not in ('rascunho','em_analise') then new.status := 'rascunho'; end if;
+      new.termina_em := null;
+      new.motivo_recusa := null;
+    end if;
+  else
+    if not v_livre then
+      if old.modo = 'leilao' and public.item_tem_lance(old.id) then
+        raise exception 'Leilão com lance não pode ser alterado';
+      end if;
+      if old.status in ('vendido','encerrado') then
+        raise exception 'Item já finalizado';
+      end if;
+      new.profile_id := old.profile_id;
+      new.modo := old.modo;
+      new.termina_em := old.termina_em;
+      new.motivo_recusa := old.motivo_recusa;
+      -- a dona só pode: rascunho, em_analise, pausado; e voltar de pausado para ativo
+      if new.status is distinct from old.status
+         and new.status not in ('rascunho','em_analise','pausado')
+         and not (old.status = 'pausado' and new.status = 'ativo') then
+        new.status := old.status;
+      end if;
+      -- mexeu no que o admin aprovou: volta para análise
+      if old.status in ('ativo','pausado')
+         and (new.nome is distinct from old.nome
+              or new.descricao is distinct from old.descricao
+              or new.fotos is distinct from old.fotos) then
+        new.status := 'em_analise';
+      end if;
+    end if;
+  end if;
+
+  -- leilão começa a contar quando é publicado (aprovado)
+  if new.modo = 'leilao' and new.status = 'ativo' and new.termina_em is null then
+    new.termina_em := public.agora() + make_interval(days => new.duracao_dias);
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_proteger_item_loja on public.loja_itens;
+create trigger trg_proteger_item_loja before insert or update on public.loja_itens
+  for each row execute function public.proteger_item_loja();
+
+-- 5) RLS
+alter table public.loja_itens enable row level security;
+alter table public.loja_lances enable row level security;
+alter table public.loja_pedidos enable row level security;
+
+drop policy if exists "loja_itens: publico le" on public.loja_itens;
+create policy "loja_itens: publico le" on public.loja_itens for select using (
+  (status in ('ativo','vendido','encerrado') and public.pode_vender(profile_id))
+  or public.eh_dono(profile_id)
+  or public.has_role(auth.uid(), 'admin')
+);
+drop policy if exists "loja_itens: dono cria" on public.loja_itens;
+create policy "loja_itens: dono cria" on public.loja_itens
+  for insert with check (public.eh_dono(profile_id));
+drop policy if exists "loja_itens: dono edita" on public.loja_itens;
+create policy "loja_itens: dono edita" on public.loja_itens
+  for update using (public.eh_dono(profile_id)) with check (public.eh_dono(profile_id));
+drop policy if exists "loja_itens: dono apaga" on public.loja_itens;
+create policy "loja_itens: dono apaga" on public.loja_itens
+  for delete using (public.eh_dono(profile_id) and not public.item_tem_pedido(id) and not public.item_tem_lance(id));
+drop policy if exists "loja_itens: admin tudo" on public.loja_itens;
+create policy "loja_itens: admin tudo" on public.loja_itens
+  for all using (public.has_role(auth.uid(), 'admin')) with check (public.has_role(auth.uid(), 'admin'));
+
+-- lances e pedidos: só leitura (escrita só pelas funções)
+drop policy if exists "loja_lances: dono do lance ou admin le" on public.loja_lances;
+create policy "loja_lances: dono do lance ou admin le" on public.loja_lances for select using (
+  cliente_id = auth.uid() or public.has_role(auth.uid(), 'admin')
+);
+drop policy if exists "loja_pedidos: partes ou admin leem" on public.loja_pedidos;
+create policy "loja_pedidos: partes ou admin leem" on public.loja_pedidos for select using (
+  comprador_id = auth.uid() or public.eh_dono(profile_id) or public.has_role(auth.uid(), 'admin')
+);
