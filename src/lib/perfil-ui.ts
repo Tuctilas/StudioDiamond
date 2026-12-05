@@ -8,9 +8,9 @@ export function abasDoPerfil(o: {
   vipPreco: number | null
   podePresente: boolean
 }): AbaPerfil[] {
-  const abas: AbaPerfil[] = ['fotos']
+  const abas: AbaPerfil[] = ['fotos', 'sobre']
   if (o.vipAtivo && o.vipPreco != null) abas.push('vip')
-  abas.push('sobre', 'elogios')
+  abas.push('elogios')
   if (o.podePresente) abas.push('presentes')
   return abas
 }

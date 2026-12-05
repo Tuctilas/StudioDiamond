@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { abasDoPerfil, contagemMidias, destinoConta, itensGaleria, podeReceberPresente } from './perfil-ui'
 
 describe('abasDoPerfil', () => {
-  it('mostra todas as abas, na ordem fixa, quando há VIP e presentes', () => {
+  it('mostra todas as abas na ordem Fotos, Sobre, VIP, Elogios, Presentes quando há VIP e presentes', () => {
     expect(abasDoPerfil({ vipAtivo: true, vipPreco: 39, podePresente: true })).toEqual([
       'fotos',
-      'vip',
       'sobre',
+      'vip',
       'elogios',
       'presentes',
     ])
