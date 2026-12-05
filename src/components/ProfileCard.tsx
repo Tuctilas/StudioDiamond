@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { BadgeCheck } from 'lucide-react'
 
 import { cidadePorSlug } from '#/lib/cidades'
 import { PLANO_SELO, planoPorSlug } from '#/lib/planos'
@@ -12,7 +13,7 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
     <Link
       to="/acompanhantes/$slug"
       params={{ slug: p.slug }}
-      className="group relative block overflow-hidden rounded-2xl border border-gold-500/10 bg-noir-800 shadow-lg transition hover:-translate-y-1 hover:border-gold-500/60 hover:shadow-gold-700/20"
+      className="group relative block overflow-hidden rounded-2xl border border-gold-500/15 bg-noir-800 shadow-lg shadow-black/40 transition hover:-translate-y-1 hover:border-gold-500/60"
     >
       <div className="relative aspect-[3/4] overflow-hidden">
         {p.capa_video_url ? (
@@ -40,26 +41,29 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
         )}
         {plano ? (
           <span
-            className={`absolute right-3 top-3 rounded-full bg-gradient-to-r px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${PLANO_SELO[plano.slug]}`}
+            className={`absolute right-3 top-3 rounded-full bg-gradient-to-r px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow ${PLANO_SELO[plano.slug]}`}
           >
             {plano.nome}
           </span>
         ) : (
           p.destaque && (
-            <span className="absolute right-3 top-3 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-noir-950">
+            <span className="absolute right-3 top-3 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-noir-950 shadow">
               Destaque
             </span>
           )
         )}
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir-950/95 via-noir-950/55 to-transparent p-4 pt-12">
-          <div className="font-display text-xl text-gold-300">{p.nome_exibicao}</div>
-          <div className="mt-0.5 flex items-center justify-between text-xs text-muted">
-            <span>
-              {cidade ? `${cidade.nome} · ${cidade.estado}` : ''}
-              {p.bairro ? ` — ${p.bairro}` : ''}
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir-950 via-noir-950/70 to-transparent p-3 pt-14 sm:p-4">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="truncate font-display text-lg text-gold-300 sm:text-xl">{p.nome_exibicao}</span>
+            <BadgeCheck className="h-4 w-4 shrink-0 text-gold-400" aria-label="Perfil verificado" />
+          </div>
+          <div className="mt-0.5 flex items-end justify-between gap-2 text-xs text-ink/70">
+            <span className="min-w-0 truncate">
+              {p.bairro ? `${p.bairro} · ` : cidade ? `${cidade.nome} · ` : ''}
+              {cidade?.estado ?? ''}
             </span>
             {p.preco_hora != null && (
-              <span className="font-semibold text-gold-300">{fmtBRL(p.preco_hora)}</span>
+              <span className="shrink-0 font-semibold text-gold-300">{fmtBRL(p.preco_hora)}</span>
             )}
           </div>
         </div>

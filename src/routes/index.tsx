@@ -1,5 +1,8 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 
+import { FolhaFiltros } from '#/components/FolhaFiltros'
 import { ProfileCard } from '#/components/ProfileCard'
 import { CIDADES } from '#/lib/cidades'
 import { getCategories, getFetiches, getProfiles } from '#/lib/queries'
@@ -77,6 +80,7 @@ function Home() {
   const { perfis, categorias, fetiches } = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
+  const [folha, setFolha] = useState(false)
 
   function setFiltro(patch: Partial<BuscaParams>) {
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
@@ -103,24 +107,104 @@ function Home() {
     (search.idade ? 1 : 0) +
     (search.preco ? 1 : 0)
 
+  const filtros = (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between px-1">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted">
+          Filtros{ativos ? ` · ${ativos}` : ''}
+        </span>
+        {ativos > 0 && (
+          <Link
+            to="/"
+            search={{}}
+            className="flex min-h-[40px] items-center text-sm text-gold-400 underline"
+          >
+            Limpar
+          </Link>
+        )}
+      </div>
+
+      <Bloco titulo="Categoria" resumo={resumoMulti(search.categoria, categoriaNome)}>
+        <Pills>
+          {categorias.map((c) => (
+            <Pill
+              key={c.slug}
+              on={search.categoria?.includes(c.slug) ?? false}
+              onClick={() => toggleMulti('categoria', c.slug)}
+            >
+              {c.nome}
+            </Pill>
+          ))}
+        </Pills>
+      </Bloco>
+
+      <Bloco
+        titulo="Fetiche"
+        resumo={resumoMulti(search.fetiche, feticheNome)}
+        aberto={Boolean(search.fetiche?.length)}
+      >
+        <Pills scroll>
+          {fetiches.map((f) => (
+            <Pill
+              key={f.slug}
+              on={search.fetiche?.includes(f.slug) ?? false}
+              onClick={() => toggleMulti('fetiche', f.slug)}
+            >
+              {f.nome}
+            </Pill>
+          ))}
+        </Pills>
+      </Bloco>
+
+      <Bloco titulo="Idade" resumo={search.idade ? `Até ${search.idade}` : undefined}>
+        <Pills>
+          {IDADES.map((i) => (
+            <Pill
+              key={i.v}
+              on={search.idade === i.v}
+              onClick={() => setFiltro({ idade: search.idade === i.v ? undefined : i.v })}
+            >
+              {i.nome}
+            </Pill>
+          ))}
+        </Pills>
+      </Bloco>
+
+      <Bloco titulo="Valor" resumo={PRECOS.find((p) => p.key === search.preco)?.nome}>
+        <Pills>
+          {PRECOS.map((p) => (
+            <Pill
+              key={p.key}
+              on={search.preco === p.key}
+              onClick={() => setFiltro({ preco: search.preco === p.key ? undefined : p.key })}
+            >
+              {p.nome}
+            </Pill>
+          ))}
+        </Pills>
+      </Bloco>
+    </div>
+  )
+
   return (
-    <div className="mx-auto max-w-7xl px-5 py-8">
-      {/* HERO compacto */}
-      <section className="text-center">
-        <h1 className="font-display text-3xl leading-tight sm:text-4xl">
-          As melhores acompanhantes <em className="text-gold-400">do Brasil</em>
+    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
+      {/* HERO — palco */}
+      <section className="mx-auto max-w-2xl text-center">
+        <div className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-500">
+          Studio Diamond
+        </div>
+        <h1 className="mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl">
+          As melhores acompanhantes <em className="text-gold-300">do Brasil</em>
         </h1>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted">
-          Perfis verificados, com discrição e elegância. Escolha a cidade e filtre ao lado.
+        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink/70">
+          Perfis verificados, com discrição e elegância. Escolha a cidade e use os filtros.
         </p>
       </section>
 
       {/* CIDADE — filtro principal no topo */}
-      <section aria-label="Escolha a cidade" className="mt-6">
-        <h2 className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-gold-500">
-          Escolha a cidade
-        </h2>
-        <div className="flex gap-2 overflow-x-auto pb-2">
+      <section aria-label="Escolha a cidade" className="mt-7">
+        <h2 className="sr-only">Escolha a cidade</h2>
+        <div className="sem-barra -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
           {CIDADES.map((c) => {
             const on = search.cidade?.includes(c.slug) ?? false
             return (
@@ -128,10 +212,10 @@ function Home() {
                 key={c.slug}
                 type="button"
                 onClick={() => toggleMulti('cidade', c.slug)}
-                className={`flex-none rounded-full border px-4 py-2 text-sm transition ${
+                className={`min-h-[42px] flex-none snap-start rounded-full border px-4 text-sm transition ${
                   on
-                    ? 'border-gold-500 bg-black text-gold-300'
-                    : 'border-gold-500/20 bg-noir-800/40 text-muted hover:border-gold-500 hover:text-ink'
+                    ? 'border-gold-500 bg-black/70 text-gold-300'
+                    : 'vidro text-ink/75 hover:border-gold-500/60 hover:text-ink'
                 }`}
               >
                 {c.nome} · {c.estado}
@@ -141,96 +225,38 @@ function Home() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-        {/* SIDEBAR DE FILTROS (sem cidade — ela fica no topo) */}
-        <aside className="space-y-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted">
-              Filtros{ativos ? ` · ${ativos}` : ''}
-            </span>
-            {ativos > 0 && (
-              <Link to="/" search={{}} className="text-xs text-gold-400 underline">
-                Limpar
-              </Link>
-            )}
-          </div>
-
-          <Bloco titulo="Categoria" resumo={resumoMulti(search.categoria, categoriaNome)}>
-            <Pills>
-              {categorias.map((c) => (
-                <Pill
-                  key={c.slug}
-                  on={search.categoria?.includes(c.slug) ?? false}
-                  onClick={() => toggleMulti('categoria', c.slug)}
-                >
-                  {c.nome}
-                </Pill>
-              ))}
-            </Pills>
-          </Bloco>
-
-          <Bloco
-            titulo="Fetiche"
-            resumo={resumoMulti(search.fetiche, feticheNome)}
-            aberto={Boolean(search.fetiche?.length)}
-          >
-            <Pills scroll>
-              {fetiches.map((f) => (
-                <Pill
-                  key={f.slug}
-                  on={search.fetiche?.includes(f.slug) ?? false}
-                  onClick={() => toggleMulti('fetiche', f.slug)}
-                >
-                  {f.nome}
-                </Pill>
-              ))}
-            </Pills>
-          </Bloco>
-
-          <Bloco titulo="Idade" resumo={search.idade ? `Até ${search.idade}` : undefined}>
-            <Pills>
-              {IDADES.map((i) => (
-                <Pill
-                  key={i.v}
-                  on={search.idade === i.v}
-                  onClick={() => setFiltro({ idade: search.idade === i.v ? undefined : i.v })}
-                >
-                  {i.nome}
-                </Pill>
-              ))}
-            </Pills>
-          </Bloco>
-
-          <Bloco titulo="Valor" resumo={PRECOS.find((p) => p.key === search.preco)?.nome}>
-            <Pills>
-              {PRECOS.map((p) => (
-                <Pill
-                  key={p.key}
-                  on={search.preco === p.key}
-                  onClick={() => setFiltro({ preco: search.preco === p.key ? undefined : p.key })}
-                >
-                  {p.nome}
-                </Pill>
-              ))}
-            </Pills>
-          </Bloco>
-        </aside>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[270px_1fr]">
+        {/* FILTROS — barra lateral no PC */}
+        <aside className="hidden lg:sticky lg:top-28 lg:block lg:self-start">{filtros}</aside>
 
         {/* GRADE */}
         <div>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <span className="text-sm text-ink/70">
+              <b className="text-ink">{perfis.length}</b> {perfis.length === 1 ? 'perfil' : 'perfis'}
+            </span>
+            <button
+              type="button"
+              onClick={() => setFolha(true)}
+              className="vidro flex min-h-[42px] items-center gap-2 rounded-full px-4 text-sm text-gold-300 lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filtros
+              {ativos > 0 && (
+                <span className="rounded-full bg-gold-500 px-1.5 text-[11px] font-bold text-noir-950">
+                  {ativos}
+                </span>
+              )}
+            </button>
+          </div>
           {perfis.length ? (
-            <>
-              <div className="mb-4 text-sm text-muted">
-                {perfis.length} {perfis.length === 1 ? 'perfil' : 'perfis'}
-              </div>
-              <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-                {perfis.map((p) => (
-                  <ProfileCard key={p.id} p={p} />
-                ))}
-              </div>
-            </>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+              {perfis.map((p) => (
+                <ProfileCard key={p.id} p={p} />
+              ))}
+            </div>
           ) : (
-            <div className="rounded-2xl border border-line py-16 text-center text-sm text-muted">
+            <div className="vidro rounded-2xl py-16 text-center text-sm text-muted">
               Nenhum perfil encontrado com esses filtros.{' '}
               <Link to="/" search={{}} className="text-gold-400 underline">
                 Limpar filtros
@@ -239,6 +265,10 @@ function Home() {
           )}
         </div>
       </div>
+
+      <FolhaFiltros aberta={folha} onFechar={() => setFolha(false)} total={perfis.length}>
+        {filtros}
+      </FolhaFiltros>
 
       {/* SEO institucional */}
       <section className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-muted">
@@ -269,12 +299,12 @@ function Bloco({
   children: React.ReactNode
 }) {
   return (
-    <details open={aberto} className="group rounded-xl border border-line bg-noir-800/60">
-      <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold">
+    <details open={aberto} className="vidro group rounded-2xl">
+      <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between px-4 text-xs font-semibold uppercase tracking-[0.18em] text-gold-500">
         <span>{titulo}</span>
         <span className="flex items-center gap-2">
           {resumo && (
-            <span className="max-w-[110px] truncate text-xs font-normal text-gold-400">{resumo}</span>
+            <span className="max-w-[110px] truncate text-xs font-normal normal-case tracking-normal text-gold-300">{resumo}</span>
           )}
           <svg
             viewBox="0 0 24 24"
@@ -313,8 +343,10 @@ function Pill({
     <button
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-3 py-1 text-xs transition ${
-        on ? 'border-gold-500/60 bg-black text-gold-300' : 'border-line text-muted hover:text-ink'
+      className={`min-h-[38px] rounded-full border px-3.5 text-sm transition ${
+        on
+          ? 'border-gold-500 bg-black/60 text-gold-300'
+          : 'border-gold-500/15 text-muted hover:border-gold-500/60 hover:text-ink'
       }`}
     >
       {children}
