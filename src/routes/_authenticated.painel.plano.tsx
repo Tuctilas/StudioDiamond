@@ -248,7 +248,7 @@ function ContratarPlano() {
                 }`}
               >
                 {p.popular && (
-                  <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-noir-950">
+                  <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-noir-950">
                     Recomendado
                   </span>
                 )}
@@ -267,7 +267,7 @@ function ContratarPlano() {
                     <span className="text-xs font-normal text-muted"> / mês</span>
                   </div>
                   {elegivel(p.slug) && (
-                    <span className="mt-1 inline-block rounded-full bg-gold-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gold-300">
+                    <span className="mt-1 inline-block rounded-full bg-gold-500/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-300">
                       Fundadora −70%
                     </span>
                   )}

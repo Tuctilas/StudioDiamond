@@ -392,7 +392,7 @@ function Fotos() {
               />
             )}
             {f.is_capa && (
-              <span className="absolute left-2 top-2 rounded-full bg-gold-500 px-2 py-0.5 text-[10px] font-bold uppercase text-noir-950">
+              <span className="absolute left-2 top-2 rounded-full bg-gold-500 px-2 py-0.5 text-[11px] font-bold uppercase text-noir-950">
                 Capa
               </span>
             )}

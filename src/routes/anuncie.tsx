@@ -69,7 +69,7 @@ function Anuncie() {
               }`}
             >
               {p.popular && (
-                <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wider text-noir-950">
+                <span className="absolute -top-3 left-6 rounded-full bg-gradient-to-r from-gold-300 to-gold-500 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-noir-950">
                   Recomendado
                 </span>
               )}

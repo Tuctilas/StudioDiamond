@@ -179,7 +179,7 @@ function Auth() {
           setModo(modo === 'login' ? 'cadastro' : 'login')
           setMsg('')
         }}
-        className="mt-6 w-full text-center text-sm text-muted underline transition hover:text-ink"
+        className="mt-6 min-h-[44px] w-full text-center text-sm text-muted underline transition hover:text-ink"
       >
         {modo === 'login' ? 'Não tem conta? Criar agora' : 'Já tem conta? Entrar'}
       </button>

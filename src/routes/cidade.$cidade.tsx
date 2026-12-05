@@ -53,9 +53,9 @@ function CidadePage() {
   const outras = CIDADES.filter((c) => c.slug !== cidade.slug).slice(0, 10)
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
       <nav className="text-xs text-muted">
-        <Link to="/" className="hover:text-ink">Studio Diamond</Link> /{' '}
+        <Link to="/" className="inline-flex min-h-[40px] items-center hover:text-ink">Studio Diamond</Link> /{' '}
         <span className="text-gold-400">{cidade.nome}</span>
       </nav>
       <h1 className="mt-3 font-display text-4xl">
@@ -77,7 +77,7 @@ function CidadePage() {
           </p>
           <Link
             to="/auth"
-            className="mt-4 inline-block rounded-full border border-gold-500/40 px-5 py-2 text-sm text-gold-400 transition hover:bg-gold-500/10"
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-full border border-gold-500/40 px-5 text-sm text-gold-400 transition hover:bg-gold-500/10"
           >
             Seja a primeira a anunciar aqui →
           </Link>
@@ -94,7 +94,7 @@ function CidadePage() {
               key={c.slug}
               to="/cidade/$cidade"
               params={{ cidade: c.slug }}
-              className="rounded-full border border-gold-500/20 px-4 py-1.5 text-sm text-muted transition hover:border-gold-500 hover:text-ink"
+              className="vidro inline-flex min-h-[42px] items-center rounded-full px-4 text-sm text-ink/75 transition hover:border-gold-500 hover:text-ink"
             >
               {c.nome}
             </Link>
