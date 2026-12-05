@@ -234,6 +234,24 @@ select:not([multiple]) {
   -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent);
   mask-image: linear-gradient(270deg, #000 45%, transparent);
 }
+/* 6b) perfil da modelo: fundo quase preto e cortina bem mais escura,
+   com a borda de dentro sumindo no escuro, para o perfil ser o destaque */
+.ambient-perfil { background: #050304; }
+.ambient-perfil .cortina::before,
+.ambient-perfil .cortina::after {
+  width: 24vw;
+  background:
+    linear-gradient(180deg, rgba(5, 3, 4, 0.55), rgba(5, 3, 4, 0.8) 100%),
+    repeating-linear-gradient(90deg, #110306 0, #3a0f17 1.4vw, #1f070c 2.8vw, #0c0204 4vw);
+}
+.ambient-perfil .cortina::before {
+  -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent);
+  mask-image: linear-gradient(90deg, #000 30%, transparent);
+}
+.ambient-perfil .cortina::after {
+  -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent);
+  mask-image: linear-gradient(270deg, #000 30%, transparent);
+}
 /* 7) brilho do holofote no chão do palco */
 .chao {
   position: absolute;
@@ -291,6 +309,8 @@ select:not([multiple]) {
   .dancer-video { opacity: 0.85; }
   .cortina::before,
   .cortina::after { width: 18vw; }
+  .ambient-perfil .cortina::before,
+  .ambient-perfil .cortina::after { width: 12vw; }
   .halo { width: min(64vmin, 58vw); height: min(64vmin, 58vw); }
 }
 /* bolinha verde de "Disponível agora": a onda que pulsa só muda tamanho e

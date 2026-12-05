@@ -1,9 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { useRouterState } from '@tanstack/react-router'
+
+import { fundoDaRota } from '#/lib/perfil-ui'
 
 /** Palco: silhueta dançando sob o holofote, cortinas de veludo nas laterais,
- *  anel de neon dourado e luzes de lounge. Tudo em CSS, exceto o vídeo da dançarina. */
+ *  anel de neon dourado e luzes de lounge. Tudo em CSS, exceto o vídeo da dançarina.
+ *  No perfil de uma modelo fica só a cortina, bem escura, para o perfil aparecer
+ *  (e o vídeo nem carrega). */
 export function Ambient() {
   const dancerRef = useRef<HTMLVideoElement>(null)
+  const modo = useRouterState({ select: (s) => fundoDaRota(s.location.pathname) })
 
   useEffect(() => {
     const dancer = dancerRef.current
@@ -17,7 +23,15 @@ export function Ambient() {
     // navegadores que seguram o autoplay: retenta quando der (dados prontos / 1º toque)
     dancer.addEventListener('canplay', tentar, { once: true })
     document.addEventListener('pointerdown', tentar, { once: true })
-  }, [])
+  }, [modo])
+
+  if (modo === 'perfil') {
+    return (
+      <div className="ambient ambient-perfil" aria-hidden="true">
+        <div className="cortina" />
+      </div>
+    )
+  }
 
   return (
     <div className="ambient" aria-hidden="true">

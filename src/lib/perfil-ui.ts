@@ -70,3 +70,9 @@ export function previasVip(
   )
   return { urls, resto: Math.max(total - quadros, 0) }
 }
+
+/** Qual fundo usar: no perfil de uma modelo só as cortinas, bem escuro, para ela
+ *  aparecer; no resto do site o palco completo. */
+export function fundoDaRota(pathname: string): 'palco' | 'perfil' {
+  return /^\/acompanhantes\/[^/]+\/?$/.test(pathname) ? 'perfil' : 'palco'
+}

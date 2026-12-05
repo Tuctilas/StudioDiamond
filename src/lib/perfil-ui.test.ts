@@ -5,6 +5,7 @@ import {
   contagemMidias,
   destinoConta,
   estaDisponivel,
+  fundoDaRota,
   itensGaleria,
   mostrarCardAnuncie,
   podeReceberPresente,
@@ -133,5 +134,19 @@ describe('previasVip', () => {
 
   it('sem foto pública os quadros ficam vazios (só o cadeado)', () => {
     expect(previasVip([], 2)).toEqual({ urls: [null, null], resto: 0 })
+  })
+})
+
+describe('fundoDaRota', () => {
+  it('no perfil de uma modelo o fundo é só cortina e escuro', () => {
+    expect(fundoDaRota('/acompanhantes/maria-luiza')).toBe('perfil')
+    expect(fundoDaRota('/acompanhantes/maria-luiza/')).toBe('perfil')
+  })
+
+  it('no resto do site continua o palco (inclusive a lista de acompanhantes)', () => {
+    expect(fundoDaRota('/')).toBe('palco')
+    expect(fundoDaRota('/acompanhantes')).toBe('palco')
+    expect(fundoDaRota('/acompanhantes/')).toBe('palco')
+    expect(fundoDaRota('/cidade/sao-paulo')).toBe('palco')
   })
 })
