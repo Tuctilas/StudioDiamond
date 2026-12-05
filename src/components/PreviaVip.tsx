@@ -20,10 +20,10 @@ export function PreviaVip({ urls, resto }: { urls: Array<string | null>; resto: 
                 src={url}
                 alt=""
                 loading="lazy"
-                className="h-full w-full scale-125 object-cover blur-xl brightness-75"
+                className="h-full w-full scale-125 object-cover blur-lg brightness-90"
               />
             )}
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-noir-950/30">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-noir-950/15">
               {ultimo && resto > 0 ? (
                 <span className="font-display text-2xl text-gold-300">+{resto}</span>
               ) : (
