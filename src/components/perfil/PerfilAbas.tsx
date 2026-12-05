@@ -25,7 +25,8 @@ export function PerfilAbas({
     <div>
       <div
         role="tablist"
-        className="sem-barra sticky top-16 z-30 flex overflow-x-auto border-b border-gold-500/10 bg-noir-950/90 backdrop-blur-md md:top-20"
+        aria-label="Seções do perfil"
+        className="sem-barra sticky top-[4.5rem] z-30 flex gap-1 overflow-x-auto rounded-2xl border border-gold-500/20 bg-noir-950/85 p-1 shadow-lg shadow-black/40 backdrop-blur-md md:top-[5.5rem]"
       >
         {abas.map((a) => (
           <button
@@ -36,8 +37,10 @@ export function PerfilAbas({
             aria-selected={a === ativa}
             aria-controls={`painel-${a}`}
             onClick={() => onTrocar(a)}
-            className={`min-h-[48px] flex-1 whitespace-nowrap border-b-2 px-4 text-sm font-semibold transition ${
-              a === ativa ? 'border-gold-400 text-gold-300' : 'border-transparent text-muted hover:text-ink'
+            className={`min-h-[44px] flex-1 whitespace-nowrap rounded-xl px-4 text-sm font-semibold transition ${
+              a === ativa
+                ? 'bg-gradient-to-b from-gold-400/25 to-gold-600/10 text-gold-300 ring-1 ring-inset ring-gold-400/45'
+                : 'text-muted hover:bg-white/5 hover:text-ink'
             }`}
           >
             {ROTULO[a]}

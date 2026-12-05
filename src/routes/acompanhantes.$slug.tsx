@@ -267,7 +267,7 @@ function Perfil() {
         verificado={p.verificado}
       />
 
-      <div ref={abasRef} className="mt-6 scroll-mt-16 px-4 md:scroll-mt-20 md:px-0">
+      <div ref={abasRef} className="mt-6 scroll-mt-[4.5rem] px-4 md:scroll-mt-[5.5rem] md:px-0">
         <PerfilAbas
           abas={abas}
           ativa={aba}
