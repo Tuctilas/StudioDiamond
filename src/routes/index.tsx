@@ -187,16 +187,16 @@ function Home() {
   )
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
+    <div className="mx-auto max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] px-4 py-8 md:px-6 2xl:px-10">
       {/* HERO — palco */}
-      <section className="mx-auto max-w-2xl text-center">
+      <section className="mx-auto max-w-2xl text-center 2xl:max-w-4xl">
         <div className="text-xs font-semibold uppercase tracking-[0.35em] text-gold-500">
           Studio Diamond
         </div>
-        <h1 className="mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl">
-          As melhores acompanhantes <em className="text-gold-300">do Brasil</em>
+        <h1 className="mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl 2xl:text-6xl">
+          As melhores acompanhantes <em className="text-gold-300 sm:block">do Brasil</em>
         </h1>
-        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink/70">
+        <p className="mx-auto mt-3 max-w-md text-[15px] text-ink/70 2xl:max-w-lg 2xl:text-base">
           Perfis verificados, com discrição e elegância. Escolha a cidade e use os filtros.
         </p>
       </section>
@@ -225,7 +225,7 @@ function Home() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[270px_1fr]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[270px_1fr] 2xl:grid-cols-[300px_1fr] 2xl:gap-8">
         {/* FILTROS — barra lateral no PC */}
         <aside className="hidden lg:sticky lg:top-28 lg:block lg:self-start">{filtros}</aside>
 
@@ -250,7 +250,7 @@ function Home() {
             </button>
           </div>
           {perfis.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6">
               {perfis.map((p) => (
                 <ProfileCard key={p.id} p={p} />
               ))}

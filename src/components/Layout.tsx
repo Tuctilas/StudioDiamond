@@ -41,7 +41,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-noir-950/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:h-20 md:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] items-center justify-between px-4 md:h-20 md:px-6 2xl:px-10">
         <Link to="/" className="flex items-center" onClick={() => setOpen(false)}>
           <img src="/logo-v11.png" alt="Studio Diamond" className="h-11 w-auto md:h-16" />
         </Link>
@@ -122,7 +122,7 @@ export function Header() {
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-line pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-10 text-sm text-muted md:pb-10">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between md:px-6">
+      <div className="mx-auto flex max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between md:px-6 2xl:px-10">
         <div>
           © {new Date().getFullYear()} Studio Diamond · Anúncios +18 · Todas
           as anunciantes são maiores de 18 anos, com idade verificada.

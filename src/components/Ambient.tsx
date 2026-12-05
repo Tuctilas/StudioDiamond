@@ -54,6 +54,8 @@ export function Ambient() {
       <video ref={smokeRef} className="smoke-video" muted loop playsInline preload="none" />
       <div className="fog" />
       <div className="stage-tint" />
+      <div className="spot" />
+      <div className="vinheta" />
       <div className="gold-wash" />
       <div className="orb a" />
       <div className="orb b" />

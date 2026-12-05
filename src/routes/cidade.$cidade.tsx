@@ -53,7 +53,7 @@ function CidadePage() {
   const outras = CIDADES.filter((c) => c.slug !== cidade.slug).slice(0, 10)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 md:px-6">
+    <div className="mx-auto max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] px-4 py-8 md:px-6 2xl:px-10">
       <nav className="text-xs text-muted">
         <Link to="/" className="inline-flex min-h-[40px] items-center hover:text-ink">Studio Diamond</Link> /{' '}
         <span className="text-gold-400">{cidade.nome}</span>
@@ -65,7 +65,7 @@ function CidadePage() {
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">{cidade.seo}</p>
 
       {perfis.length ? (
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 3xl:grid-cols-6">
           {perfis.map((p) => (
             <ProfileCard key={p.id} p={p} />
           ))}
