@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { Lock } from 'lucide-react'
 
 import { GaleriaItem } from '#/components/GaleriaItem'
+import { PreviaVip } from '#/components/PreviaVip'
+import { previasVip } from '#/lib/perfil-ui'
 import { supabase } from '#/lib/supabase'
 import type { VipComment, VipMedia } from '#/lib/supabase'
 import { fmtBRL } from '#/lib/supabase'
@@ -16,12 +18,15 @@ export function VipArea({
   vipAtivo,
   vipPreco,
   donoUserId,
+  fotosPublicas = [],
 }: {
   profileId: string
   nome: string
   vipAtivo: boolean
   vipPreco: number | null
   donoUserId: string | null
+  /** fotos públicas do perfil, usadas desfocadas na prévia do VIP */
+  fotosPublicas?: Array<{ url: string; tipo: 'image' | 'video' }>
 }) {
   const { user, isAdmin } = useAuth()
   const [total, setTotal] = useState(0)
@@ -245,7 +250,13 @@ export function VipArea({
           {/* ETAPA 1 — chamada */}
           {etapa === 'inicio' && (
             <>
-              <Lock className="mx-auto h-8 w-8 text-gold-300" aria-hidden="true" />
+              {total > 0 ? (
+                <div className="mb-5">
+                  <PreviaVip {...previasVip(fotosPublicas, total)} />
+                </div>
+              ) : (
+                <Lock className="mx-auto h-8 w-8 text-gold-300" aria-hidden="true" />
+              )}
               <p className="mt-3 font-display text-lg text-ink">
                 Assine para ver fotos e vídeos exclusivos
               </p>

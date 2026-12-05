@@ -281,6 +281,7 @@ function Perfil() {
                 vipAtivo={p.vip_ativo}
                 vipPreco={p.vip_preco}
                 donoUserId={p.user_id}
+                fotosPublicas={p.fotos}
               />
             ),
             sobre,
