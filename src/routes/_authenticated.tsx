@@ -28,13 +28,13 @@ function AuthGate() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-        <nav className="flex flex-wrap gap-2 text-sm">
+      <div className="mb-8 flex flex-col items-stretch gap-3 border-b border-line pb-4 md:flex-row md:items-center md:justify-between">
+        <nav className="sem-barra -mx-5 flex gap-2 overflow-x-auto px-5 text-sm md:mx-0 md:flex-wrap md:px-0">
           <Link
             to="/painel"
             activeOptions={{ exact: true }}
             activeProps={{ className: 'border-gold-500 text-gold-300' }}
-            className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+            className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
           >
             Painel
           </Link>
@@ -43,21 +43,21 @@ function AuthGate() {
               <Link
                 to="/painel/admin"
                 activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                className="rounded-full border border-gold-500/40 px-4 py-1.5 text-gold-400 transition hover:bg-gold-500/10"
+                className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-gold-500/40 px-4 text-gold-400 transition hover:bg-gold-500/10"
               >
                 Moderação
               </Link>
               <Link
                 to="/painel/elogios"
                 activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                className="rounded-full border border-gold-500/40 px-4 py-1.5 text-gold-400 transition hover:bg-gold-500/10"
+                className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-gold-500/40 px-4 text-gold-400 transition hover:bg-gold-500/10"
               >
                 Elogios
               </Link>
               <Link
                 to="/painel/saques"
                 activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                className="rounded-full border border-gold-500/40 px-4 py-1.5 text-gold-400 transition hover:bg-gold-500/10"
+                className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-gold-500/40 px-4 text-gold-400 transition hover:bg-gold-500/10"
               >
                 Saques
               </Link>
@@ -69,49 +69,49 @@ function AuthGate() {
                   <Link
                     to="/painel/perfil"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Meu perfil
                   </Link>
                   <Link
                     to="/painel/fotos"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Fotos
                   </Link>
                   <Link
                     to="/painel/vip"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Conteúdo VIP
                   </Link>
                   <Link
                     to="/painel/carteira"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Carteira
                   </Link>
                   <Link
                     to="/painel/plano"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Plano
                   </Link>
                   <Link
                     to="/painel/assinantes"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Assinantes
                   </Link>
                   <Link
                     to="/painel/presentes"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Presentes
                   </Link>
@@ -122,14 +122,14 @@ function AuthGate() {
                   <Link
                     to="/painel/assinaturas"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Minhas assinaturas
                   </Link>
                   <Link
                     to="/painel/presentes"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="rounded-full border border-line px-4 py-1.5 text-muted transition hover:text-ink"
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Meus recados
                   </Link>
@@ -138,7 +138,7 @@ function AuthGate() {
             </>
           )}
         </nav>
-        <button onClick={sair} className="text-xs text-muted underline hover:text-ink">
+        <button onClick={sair} className="min-h-[40px] self-end text-xs text-muted underline hover:text-ink md:self-auto">
           sair
         </button>
       </div>
