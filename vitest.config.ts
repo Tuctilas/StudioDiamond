@@ -7,5 +7,7 @@ export default defineConfig({
   plugins: [viteReact()],
   test: {
     environment: 'jsdom',
+    // valores falsos: só para `createClient` não falhar ao importar; os testes não acessam a rede
+    env: { VITE_SUPABASE_URL: 'http://127.0.0.1:54321', VITE_SUPABASE_ANON_KEY: 'teste' },
   },
 })

@@ -1,14 +1,20 @@
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
 
 import { ElogiosModelo } from '#/components/ElogiosModelo'
 import { EnviarPresente } from '#/components/EnviarPresente'
 import { GaleriaItem } from '#/components/GaleriaItem'
 import { RankingDoadores } from '#/components/RankingDoadores'
+import { BarraContato } from '#/components/perfil/BarraContato'
+import { PerfilAbas } from '#/components/perfil/PerfilAbas'
+import { PerfilTopo } from '#/components/perfil/PerfilTopo'
 import { VipArea } from '#/components/VipArea'
 import { cidadePorSlug } from '#/lib/cidades'
-import { PLANO_SELO, planoPorSlug } from '#/lib/planos'
+import { planoPorSlug } from '#/lib/planos'
+import { abasDoPerfil, contagemMidias, podeReceberPresente } from '#/lib/perfil-ui'
+import type { AbaPerfil } from '#/lib/perfil-ui'
 import { getElogiosPublicos, getProfileBySlug } from '#/lib/queries'
-import { GRUPOS_CARAC, fmtBRL, waLink } from '#/lib/supabase'
+import { GRUPOS_CARAC, waLink } from '#/lib/supabase'
 
 // Ícones (paths SVG, viewBox 0 0 24 24) das redes sociais.
 const REDE_PATH = {
@@ -84,7 +90,15 @@ function Perfil() {
     p.fotos.find((f) => f.tipo !== 'video')
   const whats = waLink(p.whatsapp ?? p.telefone, p.nome_exibicao)
   const plano = planoPorSlug(p.plano)
-  const podeReceberPresente = !!plano && ['ouro', 'diamante', 'ruby'].includes(plano.slug)
+  const podePresente = podeReceberPresente(plano?.slug)
+  const abas = abasDoPerfil({ vipAtivo: p.vip_ativo, vipPreco: p.vip_preco, podePresente })
+  const [aba, setAba] = useState<AbaPerfil>('fotos')
+  const abasRef = useRef<HTMLDivElement>(null)
+
+  function abrirPresentes() {
+    setAba('presentes')
+    abasRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const specs: Array<[string, string]> = []
   if (p.idade) specs.push(['Idade', `${p.idade} anos`])
@@ -107,8 +121,7 @@ function Perfil() {
   if (p.bairro) specs.push(['Bairro', p.bairro])
   for (const c of p.categorias) specs.push(['Categoria', c.nome])
 
-  const tituloFaixa =
-    'mb-2 rounded bg-noir-950/80 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-gold-400'
+  const tituloFaixa = 'mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-500'
 
   const redes = (
     [
@@ -120,241 +133,166 @@ function Perfil() {
   ).filter((r): r is { nome: string; url: string; path: string } => !!r.url)
   const hrefRede = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
 
+  const local = [p.bairro, cidade ? `${cidade.nome} · ${cidade.estado}` : null]
+    .filter(Boolean)
+    .join(' — ')
+
+  const fotos = (
+    <div>
+      {p.fotos.length > 0 ? (
+        <div className="grid grid-flow-dense grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+          {p.fotos.map((f) => (
+            <GaleriaItem
+              key={f.id}
+              src={f.url}
+              tipo={f.tipo}
+              grande={f.tamanho === 'grande'}
+              foco={{ x: f.foco_x, y: f.foco_y }}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="vidro rounded-2xl p-6 text-center text-sm text-muted">Nenhuma foto publicada ainda.</p>
+      )}
+    </div>
+  )
+
+  const sobre = (
+    <div className="space-y-6">
+      {p.bio && <p className="max-w-2xl whitespace-pre-line text-[15px] leading-relaxed text-ink/75">{p.bio}</p>}
+
+      {specs.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {specs.map(([k, v], i) => (
+            <div key={i} className="vidro rounded-2xl px-4 py-3">
+              <div className="text-xs uppercase tracking-wider text-muted">{k}</div>
+              <div className="mt-0.5 font-display text-lg">{v}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {p.fetiches.length > 0 && (
+        <div>
+          <div className={tituloFaixa}>Fetiches</div>
+          <div className="flex flex-wrap gap-2">
+            {p.fetiches.map((f) => (
+              <Link
+                key={f.id}
+                to="/"
+                search={{ fetiche: [f.slug] }}
+                className="inline-flex min-h-[40px] items-center rounded-full border border-gold-500/40 bg-black/60 px-4 text-sm text-gold-300 transition hover:bg-gold-500/10"
+              >
+                {f.nome}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {GRUPOS_CARAC.map(({ grupo, titulo }) => {
+        const itens = p.caracteristicas.filter((c) => c.grupo === grupo)
+        if (!itens.length) return null
+        return (
+          <div key={grupo}>
+            <div className={tituloFaixa}>{titulo}</div>
+            <div className="flex flex-wrap gap-2">
+              {itens.map((c) => (
+                <span
+                  key={c.id}
+                  className="rounded-full border border-gold-500/20 bg-noir-900/60 px-3.5 py-2 text-sm text-ink/85"
+                >
+                  {c.nome}
+                </span>
+              ))}
+            </div>
+          </div>
+        )
+      })}
+
+      {p.observacoes && (
+        <div>
+          <div className={tituloFaixa}>Observações</div>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{p.observacoes}</p>
+        </div>
+      )}
+
+      {redes.length > 0 && (
+        <div>
+          <div className={tituloFaixa}>Redes sociais</div>
+          <div className="flex flex-wrap gap-2">
+            {redes.map((r) => (
+              <a
+                key={r.nome}
+                href={hrefRede(r.url)}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={r.nome}
+                aria-label={r.nome}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-gold-500/40 text-gold-300 transition hover:bg-gold-500/10"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
+                  <path d={r.path} />
+                </svg>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8">
-      <Link to="/" className="text-sm text-muted transition hover:text-ink">
+    <div className="mx-auto max-w-3xl pb-36 md:px-6 md:pb-16 md:pt-6">
+      <Link
+        to="/"
+        className="ml-4 inline-flex min-h-[44px] items-center text-sm text-muted transition hover:text-ink md:ml-0"
+      >
         ← Voltar
       </Link>
 
-      {/* Mobile: capa → info → selecionáveis (ordem do DOM).
-          Desktop: capa (col1/linha1) · info+elogios (col2, ocupa as 2 linhas) · selecionáveis (col1/linha2). */}
-      <div className="mt-4 grid items-start gap-8 md:grid-cols-[340px_1fr] md:grid-rows-[auto_1fr]">
-        {/* CAPA — vídeo (se houver) ou foto */}
-        <div className="overflow-hidden rounded-2xl border border-gold-500/15 bg-noir-800 md:col-start-1 md:row-start-1">
-          {p.capa_video_url ? (
-            <video
-              src={p.capa_video_url}
-              controls
-              autoPlay
-              muted
-              loop
-              playsInline
-              controlsList="nodownload"
-              className="aspect-[3/4] w-full object-cover"
-            />
-          ) : capa ? (
-            <img
-              src={capa.url}
-              alt={p.nome_exibicao}
-              style={{ objectPosition: `${capa.foco_x}% ${capa.foco_y}%` }}
-              className="aspect-[3/4] w-full object-cover"
-            />
-          ) : (
-            <div className="flex aspect-[3/4] items-center justify-center text-xs uppercase tracking-widest text-muted">
-              [ foto ]
-            </div>
-          )}
-        </div>
+      <PerfilTopo
+        nome={p.nome_exibicao}
+        capa={capa ? { url: capa.url, foco_x: capa.foco_x, foco_y: capa.foco_y } : null}
+        capaVideoUrl={p.capa_video_url}
+        plano={plano ? { slug: plano.slug, nome: plano.nome } : null}
+        local={local}
+        precos={{ hora: p.preco_hora, duasHoras: p.preco_2h, pernoite: p.preco_pernoite }}
+        contagem={{ ...contagemMidias(p.fotos), elogios: p.elogios.length }}
+        whatsapp={whats || null}
+        podePresente={podePresente}
+        onPresente={abrirPresentes}
+      />
 
-        {/* COLUNA DIREITA: info + fotos + área restrita + elogios */}
-        <div className="md:col-start-2 md:row-start-1 md:row-span-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-3xl text-gold-300 sm:text-4xl">{p.nome_exibicao}</h1>
-            {plano && (
-              <span
-                className={`rounded-full bg-gradient-to-r px-3 py-0.5 text-xs font-bold uppercase tracking-wider ${PLANO_SELO[plano.slug]}`}
-              >
-                {plano.nome}
-              </span>
-            )}
-          </div>
-          {cidade && (
-            <div className="mt-1 text-sm text-muted">
-              📍 {cidade.nome} · {cidade.estado}
-              {p.bairro ? ` — ${p.bairro}` : ''}
-            </div>
-          )}
-          {(p.preco_hora != null || p.preco_2h != null || p.preco_pernoite) && (
-            <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-1">
-              {p.preco_hora != null && (
-                <div className="font-display text-2xl font-semibold text-gold-300">
-                  {fmtBRL(p.preco_hora)} <span className="text-sm font-normal text-ink/60">/ 1h</span>
-                </div>
-              )}
-              {p.preco_2h != null && (
-                <div className="font-display text-xl text-ink">
-                  {fmtBRL(p.preco_2h)} <span className="text-sm text-ink/60">/ 2h</span>
-                </div>
-              )}
-              {p.preco_pernoite && (
-                <div className="text-sm text-ink/80">
-                  Pernoite: <span className="font-semibold">{p.preco_pernoite}</span>
-                </div>
-              )}
-            </div>
-          )}
-          {p.bio && <p className="mt-4 max-w-xl whitespace-pre-line text-sm leading-relaxed text-muted">{p.bio}</p>}
-
-          {(whats || podeReceberPresente) && (
-            <div className="mt-6 flex flex-wrap gap-3">
-              {whats && (
-                <a
-                  href={whats}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#25D366] to-[#128C7E] px-7 py-4 font-semibold text-white transition hover:brightness-110"
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
-                    <path d="M19.05 4.91A9.82 9.82 0 0 0 12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.91-7.02zM12.04 20.15h-.01a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.54 3.7-8.23 8.24-8.23a8.2 8.2 0 0 1 8.23 8.24c0 4.54-3.69 8.23-8.23 8.23z" />
-                  </svg>
-                  Falar no WhatsApp
-                </a>
-              )}
-              {podeReceberPresente && (
-                <a
-                  href="#enviar-presente"
-                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-gold-500 to-gold-700 px-7 py-4 font-semibold text-white transition hover:brightness-110"
-                >
-                  🎁 Enviar presente
-                </a>
-              )}
-            </div>
-          )}
-
-          {/* CARACTERÍSTICAS — cada uma num bloco que se ajusta (sem fundo vazio) */}
-          {specs.length > 0 && (
-            <div className="mt-8 grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {specs.map(([k, v], i) => (
-                <div key={i} className="rounded-xl border border-line bg-noir-800 px-4 py-3">
-                  <div className="text-[10px] uppercase tracking-wider text-muted">{k}</div>
-                  <div className="font-display text-base">{v}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* FOTOS E VÍDEOS PÚBLICOS (demais mídias) */}
-          {p.fotos.filter((f) => f.id !== capa?.id).length > 0 && (
-            <section className="mt-10">
-              <h2 className="mb-3 font-display text-xl">Fotos e vídeos</h2>
-              <div className="grid grid-flow-dense grid-cols-2 gap-3 sm:grid-cols-3">
-                {p.fotos
-                  .filter((f) => f.id !== capa?.id)
-                  .map((f) => (
-                    <GaleriaItem
-                      key={f.id}
-                      src={f.url}
-                      tipo={f.tipo}
-                      grande={f.tamanho === 'grande'}
-                      foco={{ x: f.foco_x, y: f.foco_y }}
-                    />
-                  ))}
-              </div>
-            </section>
-          )}
-
-          {/* PRESENTES + RANKING DE DOADORES */}
-          {podeReceberPresente && (
-            <>
-              <div id="enviar-presente" className="scroll-mt-6">
+      <div ref={abasRef} className="mt-6 scroll-mt-16 px-4 md:scroll-mt-20 md:px-0">
+        <PerfilAbas
+          abas={abas}
+          ativa={aba}
+          onTrocar={setAba}
+          paineis={{
+            fotos,
+            vip: (
+              <VipArea
+                profileId={p.id}
+                nome={p.nome_exibicao}
+                vipAtivo={p.vip_ativo}
+                vipPreco={p.vip_preco}
+                donoUserId={p.user_id}
+              />
+            ),
+            sobre,
+            elogios: <ElogiosModelo profileId={p.id} nome={p.nome_exibicao} iniciais={p.elogios} />,
+            presentes: (
+              <div id="enviar-presente">
                 <EnviarPresente profileId={p.id} nome={p.nome_exibicao} donoUserId={p.user_id} />
+                <RankingDoadores profileId={p.id} />
               </div>
-              <RankingDoadores profileId={p.id} />
-            </>
-          )}
-
-          {/* ÁREA RESTRITA (VIP) — abaixo das fotos */}
-          <VipArea
-            profileId={p.id}
-            nome={p.nome_exibicao}
-            vipAtivo={p.vip_ativo}
-            vipPreco={p.vip_preco}
-            donoUserId={p.user_id}
-          />
-
-          {/* ELOGIOS DESTA MODELO — abaixo da área de membros */}
-          <ElogiosModelo profileId={p.id} nome={p.nome_exibicao} iniciais={p.elogios} />
-        </div>
-
-        {/* SELECIONÁVEIS: fetiches + características + observações
-            (no desktop fica sob a foto; no mobile vem por último) */}
-        {(p.fetiches.length > 0 ||
-          p.caracteristicas.length > 0 ||
-          p.observacoes ||
-          redes.length > 0) && (
-          <div className="space-y-5 rounded-2xl border border-line bg-noir-900/60 p-5 md:col-start-1 md:row-start-2">
-            {p.fetiches.length > 0 && (
-              <div>
-                <div className={tituloFaixa}>Fetiches</div>
-                <div className="flex flex-wrap gap-2">
-                  {p.fetiches.map((f) => (
-                    <Link
-                      key={f.id}
-                      to="/"
-                      search={{ fetiche: [f.slug] }}
-                      className="rounded-full border border-gold-500/40 bg-black px-3 py-1 text-sm text-gold-300 transition hover:bg-gold-500/10"
-                    >
-                      {f.nome}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {GRUPOS_CARAC.map(({ grupo, titulo }) => {
-              const itens = p.caracteristicas.filter((c) => c.grupo === grupo)
-              if (!itens.length) return null
-              return (
-                <div key={grupo}>
-                  <div className={tituloFaixa}>{titulo}</div>
-                  <div className="flex flex-wrap gap-2">
-                    {itens.map((c) => (
-                      <span
-                        key={c.id}
-                        className="rounded-full border border-line bg-noir-800 px-3 py-1 text-sm text-ink"
-                      >
-                        {c.nome}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )
-            })}
-
-            {p.observacoes && (
-              <div>
-                <div className={tituloFaixa}>Observações</div>
-                <p className="whitespace-pre-line text-sm leading-relaxed text-muted">
-                  {p.observacoes}
-                </p>
-              </div>
-            )}
-
-            {redes.length > 0 && (
-              <div>
-                <div className={tituloFaixa}>Redes sociais</div>
-                <div className="flex flex-wrap gap-2">
-                  {redes.map((r) => (
-                    <a
-                      key={r.nome}
-                      href={hrefRede(r.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={r.nome}
-                      aria-label={r.nome}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-500/40 text-gold-300 transition hover:bg-gold-500/10"
-                    >
-                      <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4">
-                        <path d={r.path} />
-                      </svg>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+            ),
+          }}
+        />
       </div>
+
+      <BarraContato whatsapp={whats || null} podePresente={podePresente} onPresente={abrirPresentes} />
     </div>
   )
 }

@@ -105,6 +105,11 @@ select:not([multiple]) {
     backdrop-filter: blur(10px);
   }
 
+  /* anel dourado da foto redonda do perfil */
+  .anel {
+    background: conic-gradient(from 180deg, #f4d98a, #a8843a, #e0bd6b, #8a6d2f, #f4d98a);
+  }
+
   /* rolagem lateral sem barra (cidades, menu do painel) */
   .sem-barra {
     scrollbar-width: none;

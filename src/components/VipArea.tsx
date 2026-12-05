@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Lock } from 'lucide-react'
 
 import { GaleriaItem } from '#/components/GaleriaItem'
 import { supabase } from '#/lib/supabase'
@@ -217,28 +218,34 @@ export function VipArea({
   }
 
   return (
-    <section className="mt-10 rounded-3xl border border-gold-500/30 bg-gradient-to-b from-gold-500/10 to-noir-900/40 p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-display text-2xl text-gold-300">🔒 Área restrita para membros</h2>
-          <p className="mt-1 text-sm text-muted">
-            Conteúdo exclusivo de {nome}, disponível para assinantes VIP.
-          </p>
+    <section className="rounded-3xl border border-gold-500/30 bg-gradient-to-br from-gold-500/15 to-noir-900/40 p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400">
+          Assinatura VIP
+        </span>
+        <span className="text-xs text-muted">cancele quando quiser</span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-display text-2xl text-gold-300">Conteúdo exclusivo de {nome}</h2>
+          {total > 0 && (
+            <p className="mt-1 text-sm text-muted">
+              {total} {total === 1 ? 'conteúdo exclusivo' : 'conteúdos exclusivos'}
+            </p>
+          )}
         </div>
-        {total > 0 && (
-          <span className="rounded-full border border-gold-500/40 px-3 py-1 text-xs text-gold-300">
-            {total} {total === 1 ? 'conteúdo exclusivo' : 'conteúdos exclusivos'}
-          </span>
-        )}
+        <div className="font-display text-3xl text-gold-300">
+          {fmtBRL(vipPreco)} <span className="font-body text-sm text-ink/60">/ mês</span>
+        </div>
       </div>
 
       {/* BLOQUEADO */}
       {!liberado && (
-        <div className="mt-6 rounded-2xl border border-line bg-noir-950/60 p-8 text-center">
+        <div className="mt-5 rounded-2xl border border-line bg-noir-950/60 p-5 text-center sm:p-8">
           {/* ETAPA 1 — chamada */}
           {etapa === 'inicio' && (
             <>
-              <div className="text-4xl">🔐</div>
+              <Lock className="mx-auto h-8 w-8 text-gold-300" aria-hidden="true" />
               <p className="mt-3 font-display text-lg text-ink">
                 Assine para ver fotos e vídeos exclusivos
               </p>
@@ -247,7 +254,7 @@ export function VipArea({
               </p>
               <button
                 onClick={iniciarAssinatura}
-                className="mt-5 inline-block rounded-xl bg-gradient-to-r from-gold-500 to-gold-700 px-7 py-3.5 font-semibold text-white transition hover:brightness-110"
+                className="mt-5 min-h-[50px] w-full rounded-2xl bg-gradient-to-r from-gold-300 to-gold-600 px-7 font-semibold text-noir-950 transition hover:brightness-110 sm:w-auto"
               >
                 {`Assinar por ${fmtBRL(vipPreco)} / mês`}
               </button>
