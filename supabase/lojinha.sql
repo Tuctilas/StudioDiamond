@@ -224,3 +224,119 @@ drop policy if exists "loja_pedidos: partes ou admin leem" on public.loja_pedido
 create policy "loja_pedidos: partes ou admin leem" on public.loja_pedidos for select using (
   comprador_id = auth.uid() or public.eh_dono(profile_id) or public.has_role(auth.uid(), 'admin')
 );
+
+-- ============================================================
+--  6) Compra por preço fixo e confirmação do Pix
+-- ============================================================
+
+-- Taxa do site sobre a venda: Ruby isento, demais 15% (igual VIP/presentes).
+create or replace function public.taxa_loja(p_profile uuid)
+returns numeric language sql stable security definer set search_path = public as $$
+  select case when plano = 'ruby' then 0 else 15 end from public.profiles where id = p_profile;
+$$;
+
+-- Cliente reserva 1 unidade por 30 min e recebe o id do pedido.
+create or replace function public.reservar_item_loja(p_item uuid)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare v public.loja_itens%rowtype; v_pedido uuid;
+begin
+  if auth.uid() is null then raise exception 'Faça login para comprar'; end if;
+  select * into v from public.loja_itens where id = p_item for update;
+  if not found then raise exception 'Item indisponível'; end if;
+  if public.eh_dono(v.profile_id) then raise exception 'Você não pode comprar o próprio item'; end if;
+  if v.status <> 'ativo' or v.modo <> 'fixo' or v.quantidade < 1 or not public.pode_vender(v.profile_id) then
+    raise exception 'Item indisponível';
+  end if;
+
+  perform set_config('lojinha.sistema', '1', true);
+  update public.loja_itens
+     set quantidade = quantidade - 1,
+         status = case when quantidade - 1 = 0 then 'vendido' else status end
+   where id = p_item;
+  perform set_config('lojinha.sistema', '', true);
+
+  insert into public.loja_pedidos (item_id, profile_id, comprador_id, valor, taxa_pct, expira_em)
+  values (v.id, v.profile_id, auth.uid(), v.preco, public.taxa_loja(v.profile_id),
+          public.agora() + interval '30 minutes')
+  returning id into v_pedido;
+  return v_pedido;
+end $$;
+
+-- Edge Function (service role): valida o pedido do comprador e grava a entrega.
+create or replace function public.preparar_pagamento_loja(
+  p_pedido uuid, p_comprador uuid, p_entrega text, p_endereco jsonb
+) returns table (valor numeric, descricao text)
+language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype; i public.loja_itens%rowtype; k text;
+begin
+  select * into v from public.loja_pedidos where id = p_pedido and comprador_id = p_comprador for update;
+  if not found then raise exception 'Pedido não encontrado'; end if;
+  if v.status <> 'aguardando_pagamento' or v.expira_em <= public.agora() then
+    raise exception 'Prazo de pagamento encerrado';
+  end if;
+  select * into i from public.loja_itens where id = v.item_id;
+  if p_entrega = 'encontro' and i.entrega_encontro then
+    p_endereco := null;
+  elsif p_entrega = 'correios' and i.entrega_correios then
+    if p_endereco is null or jsonb_typeof(p_endereco) <> 'object' then
+      raise exception 'Informe o endereço de entrega';
+    end if;
+    foreach k in array array['nome','cep','rua','numero','cidade','uf'] loop
+      if coalesce(btrim(p_endereco ->> k), '') = '' then
+        raise exception 'Informe o endereço de entrega';
+      end if;
+    end loop;
+  else
+    raise exception 'Forma de entrega não aceita';
+  end if;
+  update public.loja_pedidos set entrega = p_entrega, endereco = p_endereco where id = v.id;
+  return query select v.valor, i.nome;
+end $$;
+
+create or replace function public.anexar_cobranca_loja(p_pedido uuid, p_payment_id text)
+returns void language sql security definer set search_path = public as $$
+  update public.loja_pedidos set asaas_payment_id = p_payment_id where id = p_pedido;
+$$;
+
+-- Webhook: Pix confirmado. Idempotente; no-op se o pagamento não é da lojinha
+-- ou se o valor pago não cobre o cobrado. Nunca credita pedido cancelado sem estoque.
+create or replace function public.confirmar_pedido_loja(p_payment_id text, p_valor_pago numeric default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype; i public.loja_itens%rowtype; v_wallet uuid;
+begin
+  select * into v from public.loja_pedidos where asaas_payment_id = p_payment_id for update;
+  if not found then return; end if;
+  if v.status not in ('aguardando_pagamento','cancelado') then return; end if;
+  if p_valor_pago is not null and p_valor_pago + 0.01 < v.valor then return; end if;
+
+  select * into i from public.loja_itens where id = v.item_id for update;
+  if v.status = 'cancelado' then
+    if i.modo = 'fixo' and i.quantidade >= 1 then
+      perform set_config('lojinha.sistema', '1', true);
+      update public.loja_itens
+         set quantidade = quantidade - 1,
+             status = case when quantidade - 1 = 0 then 'vendido' else status end
+       where id = i.id;
+      perform set_config('lojinha.sistema', '', true);
+    else
+      update public.loja_pedidos set status = 'pago_cancelado', pago_em = now() where id = v.id;
+      return;
+    end if;
+  end if;
+
+  insert into public.wallet_entries (profile_id, tipo, valor, descricao, status)
+  values (v.profile_id, 'credito', round(v.valor - (v.valor * v.taxa_pct / 100.0), 2),
+          'Lojinha: ' || i.nome, 'pendente')
+  returning id into v_wallet;
+  update public.loja_pedidos
+     set status = 'pago', pago_em = now(), wallet_entry_id = v_wallet
+   where id = v.id;
+end $$;
+
+revoke all on function public.preparar_pagamento_loja(uuid, uuid, text, jsonb) from public, anon, authenticated;
+revoke all on function public.anexar_cobranca_loja(uuid, text) from public, anon, authenticated;
+revoke all on function public.confirmar_pedido_loja(text, numeric) from public, anon, authenticated;
+grant execute on function public.preparar_pagamento_loja(uuid, uuid, text, jsonb) to service_role;
+grant execute on function public.anexar_cobranca_loja(uuid, text) to service_role;
+grant execute on function public.confirmar_pedido_loja(text, numeric) to service_role;
+grant execute on function public.reservar_item_loja(uuid) to authenticated;
