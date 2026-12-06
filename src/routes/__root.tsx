@@ -24,7 +24,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-      { title: 'Studio Diamond — Acompanhantes de Luxo no Brasil' },
+      { title: 'Studio Diamond — Modelos de Luxo no Brasil' },
       {
         name: 'description',
         content:

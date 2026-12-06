@@ -69,7 +69,7 @@ export const Route = createFileRoute('/')({
   },
   head: () => ({
     meta: [
-      { title: 'Studio Diamond — Acompanhantes de Luxo no Brasil' },
+      { title: 'Studio Diamond — Modelos de Luxo no Brasil' },
       {
         name: 'description',
         content:
@@ -289,7 +289,7 @@ function Home() {
       {/* SEO institucional */}
       <section className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-muted">
         <h2 className="font-display text-2xl text-ink">
-          Acompanhantes verificadas em todas as capitais
+          Modelos verificadas em todas as capitais
         </h2>
         <p className="mt-3">
           O Studio Diamond reúne anunciantes independentes e verificadas nas principais capitais do
