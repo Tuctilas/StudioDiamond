@@ -88,6 +88,13 @@ function AuthGate() {
                     Conteúdo VIP
                   </Link>
                   <Link
+                    to="/painel/lojinha"
+                    activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
+                  >
+                    Lojinha
+                  </Link>
+                  <Link
                     to="/painel/carteira"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
                     className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
