@@ -1,6 +1,7 @@
 // Edge Function: cria uma cobrança Pix no Asaas.
 //   tipo = 'vip'   -> cliente assina o conteúdo VIP de uma modelo (default)
 //   tipo = 'plano' -> a modelo paga o plano de vitrine
+//   tipo = 'loja'  -> cliente paga um pedido da Lojinha (fixo reservado ou leilão vencido)
 // O acesso/plano NÃO é liberado aqui — só depois do webhook confirmar
 // (ver asaas-webhook + confirmar_pagamento_vip / confirmar_pagamento_plano).
 //
@@ -91,7 +92,8 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const body = await req.json()
-    const tipo = body.tipo === 'plano' ? 'plano' : body.tipo === 'presente' ? 'presente' : 'vip'
+    const tipo =
+      body.tipo === 'plano' ? 'plano' : body.tipo === 'presente' ? 'presente' : body.tipo === 'loja' ? 'loja' : 'vip'
     const nome = String(body.nome ?? '').trim()
     const doc = String(body.cpfCnpj ?? '').replace(/\D/g, '')
     if (nome.length < 3 || !docValido(doc)) {
@@ -233,6 +235,39 @@ Deno.serve(async (req) => {
         asaas_customer_id: r.customerId,
         status: 'pending',
       })
+      return json({ paymentId: r.paymentId, invoiceUrl: r.invoiceUrl, pixPayload: r.pixPayload, pixImage: r.pixImage })
+    }
+
+    if (tipo === 'loja') {
+      // Conteúdo adulto: confirma 18+ pela data de nascimento (no servidor).
+      if (idadeDe(String(body.dataNascimento ?? '')) < 18) {
+        return json({ error: 'Conteúdo restrito a maiores de 18 anos.' }, 403)
+      }
+      const pedidoId = String(body.pedido_id ?? '')
+      const entrega = body.entrega === 'correios' ? 'correios' : body.entrega === 'encontro' ? 'encontro' : ''
+      if (!pedidoId || !entrega) return json({ error: 'Pedido ou forma de entrega ausente.' }, 400)
+      // Endereço só nos Correios; campos de texto curtos, sem objetos aninhados.
+      let endereco: Record<string, string> | null = null
+      if (entrega === 'correios' && body.endereco && typeof body.endereco === 'object') {
+        endereco = {}
+        for (const k of ['nome', 'cep', 'rua', 'numero', 'complemento', 'bairro', 'cidade', 'uf']) {
+          const v = String((body.endereco as Record<string, unknown>)[k] ?? '').trim().slice(0, 120)
+          if (v) endereco[k] = v
+        }
+      }
+      // Toda regra (dono do pedido, prazo, entrega aceita, endereço) é validada no banco.
+      const { data: prep, error: errPrep } = await admin.rpc('preparar_pagamento_loja', {
+        p_pedido: pedidoId,
+        p_comprador: user.id,
+        p_entrega: entrega,
+        p_endereco: endereco,
+      })
+      if (errPrep) return json({ error: errPrep.message }, 400)
+      const linha = Array.isArray(prep) ? prep[0] : prep
+      if (!linha) return json({ error: 'Pedido não encontrado.' }, 400)
+      const r = await gerarPix(Number(linha.valor), `Lojinha — ${linha.descricao}`, `loja:${pedidoId}`)
+      // Cliente que fechou a tela e pediu de novo: a cobrança nova substitui a anterior.
+      await admin.rpc('anexar_cobranca_loja', { p_pedido: pedidoId, p_payment_id: r.paymentId })
       return json({ paymentId: r.paymentId, invoiceUrl: r.invoiceUrl, pixPayload: r.pixPayload, pixImage: r.pixImage })
     }
 

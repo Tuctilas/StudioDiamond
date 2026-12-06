@@ -1,5 +1,6 @@
 // Edge Function: recebe os eventos do Asaas (pagamento confirmado/recebido,
-// estorno) e atualiza o banco. É o ÚNICO ponto que libera o acesso VIP.
+// estorno) e atualiza o banco. É o ÚNICO ponto que libera o acesso VIP e que
+// marca pedidos da Lojinha como pagos.
 //
 // Configure no Asaas (Configurações → Webhooks):
 //   URL: https://hnkviyzqwywztjkbzevr.supabase.co/functions/v1/asaas-webhook
@@ -44,10 +45,12 @@ Deno.serve(async (req) => {
       await admin.rpc('confirmar_pagamento_vip', { p_payment_id: paymentId, p_valor_pago: valorPago })
       await admin.rpc('confirmar_pagamento_plano', { p_payment_id: paymentId, p_valor_pago: valorPago })
       await admin.rpc('confirmar_presente', { p_payment_id: paymentId, p_valor_pago: valorPago })
+      await admin.rpc('confirmar_pedido_loja', { p_payment_id: paymentId, p_valor_pago: valorPago })
     } else if (tipo === 'PAYMENT_REFUNDED' || tipo === 'PAYMENT_CHARGEBACK_REQUESTED') {
       await admin.from('vip_charges').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
       await admin.from('plan_charges').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
       await admin.from('gift_sends').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
+      await admin.rpc('estornar_pedido_loja_por_pagamento', { p_payment_id: paymentId })
     }
   }
 
