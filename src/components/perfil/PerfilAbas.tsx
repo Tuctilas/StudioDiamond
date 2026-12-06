@@ -5,6 +5,7 @@ const ROTULO: Record<AbaPerfil, string> = {
   vip: 'VIP',
   sobre: 'Sobre',
   elogios: 'Elogios',
+  lojinha: 'Lojinha',
   presentes: 'Presentes',
 }
 
@@ -19,7 +20,7 @@ export function PerfilAbas({
   abas: AbaPerfil[]
   ativa: AbaPerfil
   onTrocar: (a: AbaPerfil) => void
-  paineis: Record<AbaPerfil, React.ReactNode>
+  paineis: Partial<Record<AbaPerfil, React.ReactNode>>
 }) {
   return (
     <div>

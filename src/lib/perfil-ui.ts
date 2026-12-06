@@ -1,16 +1,18 @@
 // Regras de apresentação do perfil e do menu (puras, sem React).
 
-export type AbaPerfil = 'fotos' | 'vip' | 'sobre' | 'elogios' | 'presentes'
+export type AbaPerfil = 'fotos' | 'vip' | 'sobre' | 'elogios' | 'lojinha' | 'presentes'
 
 /** Abas visíveis do perfil, sempre nesta ordem. */
 export function abasDoPerfil(o: {
   vipAtivo: boolean
   vipPreco: number | null
   podePresente: boolean
+  temLojinha?: boolean
 }): AbaPerfil[] {
   const abas: AbaPerfil[] = ['fotos', 'sobre']
   if (o.vipAtivo && o.vipPreco != null) abas.push('vip')
   abas.push('elogios')
+  if (o.temLojinha) abas.push('lojinha')
   if (o.podePresente) abas.push('presentes')
   return abas
 }

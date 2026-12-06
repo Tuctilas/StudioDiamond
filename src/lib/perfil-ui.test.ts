@@ -13,6 +13,22 @@ import {
 } from './perfil-ui'
 
 describe('abasDoPerfil', () => {
+  it('põe a Lojinha depois de Elogios e antes de Presentes', () => {
+    expect(abasDoPerfil({ vipAtivo: true, vipPreco: 39, podePresente: true, temLojinha: true })).toEqual([
+      'fotos',
+      'sobre',
+      'vip',
+      'elogios',
+      'lojinha',
+      'presentes',
+    ])
+    expect(abasDoPerfil({ vipAtivo: false, vipPreco: null, podePresente: false, temLojinha: false })).toEqual([
+      'fotos',
+      'sobre',
+      'elogios',
+    ])
+  })
+
   it('mostra todas as abas na ordem Fotos, Sobre, VIP, Elogios, Presentes quando há VIP e presentes', () => {
     expect(abasDoPerfil({ vipAtivo: true, vipPreco: 39, podePresente: true })).toEqual([
       'fotos',

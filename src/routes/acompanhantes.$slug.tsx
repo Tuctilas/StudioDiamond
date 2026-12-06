@@ -5,6 +5,7 @@ import { ElogiosModelo } from '#/components/ElogiosModelo'
 import { EnviarPresente } from '#/components/EnviarPresente'
 import { GaleriaItem } from '#/components/GaleriaItem'
 import { RankingDoadores } from '#/components/RankingDoadores'
+import { LojinhaPerfil } from '#/components/loja/LojinhaPerfil'
 import { BarraContato } from '#/components/perfil/BarraContato'
 import { PerfilAbas } from '#/components/perfil/PerfilAbas'
 import { PerfilTopo } from '#/components/perfil/PerfilTopo'
@@ -15,6 +16,7 @@ import { cidadePorSlug } from '#/lib/cidades'
 import { planoPorSlug } from '#/lib/planos'
 import { abasDoPerfil, contagemMidias, itensGaleria, podeReceberPresente } from '#/lib/perfil-ui'
 import type { AbaPerfil } from '#/lib/perfil-ui'
+import { getItensDoPerfil } from '#/lib/loja-queries'
 import { getElogiosPublicos, getProfileBySlug } from '#/lib/queries'
 import { GRUPOS_CARAC, waLink } from '#/lib/supabase'
 
@@ -23,8 +25,12 @@ export const Route = createFileRoute('/acompanhantes/$slug')({
   loader: async ({ params }) => {
     const perfil = await getProfileBySlug(params.slug)
     if (!perfil) throw notFound()
-    const elogios = await getElogiosPublicos(perfil.id)
-    return { ...perfil, elogios }
+    const podeVender = podeReceberPresente(planoPorSlug(perfil.plano)?.slug)
+    const [elogios, itensLoja] = await Promise.all([
+      getElogiosPublicos(perfil.id),
+      podeVender ? getItensDoPerfil(perfil.id).catch(() => []) : Promise.resolve([]),
+    ])
+    return { ...perfil, elogios, itensLoja }
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: 'Perfil — Studio Diamond' }] }
@@ -82,7 +88,9 @@ function Perfil() {
   const whats = waLink(p.whatsapp ?? p.telefone, p.nome_exibicao)
   const plano = planoPorSlug(p.plano)
   const podePresente = podeReceberPresente(plano?.slug)
-  const abas = abasDoPerfil({ vipAtivo: p.vip_ativo, vipPreco: p.vip_preco, podePresente })
+  // Mesma regra de quem pode vender (plano ouro+ e perfil ativo — o loader só traz ativos).
+  const temLojinha = podePresente && p.itensLoja.length > 0
+  const abas = abasDoPerfil({ vipAtivo: p.vip_ativo, vipPreco: p.vip_preco, podePresente, temLojinha })
   const [aba, setAba] = useState<AbaPerfil>('fotos')
   const abasRef = useRef<HTMLDivElement>(null)
 
@@ -257,6 +265,14 @@ function Perfil() {
             ),
             sobre,
             elogios: <ElogiosModelo profileId={p.id} nome={p.nome_exibicao} iniciais={p.elogios} />,
+            lojinha: (
+              <LojinhaPerfil
+                profileId={p.id}
+                nome={p.nome_exibicao}
+                donoUserId={p.user_id}
+                itensIniciais={p.itensLoja}
+              />
+            ),
             presentes: (
               <div id="enviar-presente">
                 <EnviarPresente profileId={p.id} nome={p.nome_exibicao} donoUserId={p.user_id} />
