@@ -298,13 +298,15 @@ export async function marcarPedido(
 
 // ── Admin ────────────────────────────────────────────────────
 
-export async function getFilaItens(): Promise<ItemLoja[]> {
+export type ItemNaFila = ItemLoja & { modelo: { nome_exibicao: string; slug: string; plano: string | null } | null }
+
+export async function getFilaItens(): Promise<ItemNaFila[]> {
   const { data } = await supabase
     .from('loja_itens')
-    .select('*')
+    .select('*, modelo:profiles(nome_exibicao, slug, plano)')
     .eq('status', 'em_analise')
     .order('atualizado_em')
-  return (data ?? []) as ItemLoja[]
+  return (data ?? []) as ItemNaFila[]
 }
 
 export async function moderarItem(

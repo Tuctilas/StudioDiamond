@@ -2,6 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 
 import { CheckoutPix } from './CheckoutPix'
+import { ENDERECO_VAZIO, EscolhaEntrega, entregaInicial, problemaEntrega } from './EscolhaEntrega'
+import type { FormaEntrega } from './EscolhaEntrega'
 import { lanceMinimo, tempoRestante } from '#/lib/loja'
 import {
   darLance,
@@ -17,15 +19,6 @@ import { fmtBRL } from '#/lib/supabase'
 import { useAuth } from '#/lib/useAuth'
 
 const rotulo = 'mb-1 block text-xs font-semibold uppercase tracking-wider text-muted'
-const ENDERECO_VAZIO: Endereco = { nome: '', cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' }
-
-function enderecoIncompleto(e: Endereco): string | null {
-  if (e.nome.trim().length < 3) return 'Informe o nome de quem recebe.'
-  if (e.cep.replace(/\D/g, '').length !== 8) return 'Informe um CEP válido.'
-  if (!e.rua.trim() || !e.numero.trim()) return 'Informe rua e número.'
-  if (!e.cidade.trim() || e.uf.trim().length !== 2) return 'Informe cidade e UF.'
-  return null
-}
 
 /** Detalhe de um item da Lojinha (abre por cima do perfil). */
 export function DetalheItemLoja({
@@ -50,7 +43,7 @@ export function DetalheItemLoja({
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   // compra (preço fixo)
-  const [entrega, setEntrega] = useState<'encontro' | 'correios' | null>(null)
+  const [entrega, setEntrega] = useState<FormaEntrega | null>(null)
   const [end, setEnd] = useState<Endereco>(ENDERECO_VAZIO)
   const [pedidoId, setPedidoId] = useState<string | null>(null)
   // lance
@@ -90,7 +83,7 @@ export function DetalheItemLoja({
 
   useEffect(() => {
     if (!item) return
-    if (item.entrega_encontro !== item.entrega_correios) setEntrega(item.entrega_encontro ? 'encontro' : 'correios')
+    setEntrega((e) => e ?? entregaInicial(item.entrega_encontro, item.entrega_correios))
   }, [item])
 
   if (!item) {
@@ -110,11 +103,8 @@ export function DetalheItemLoja({
 
   async function comprar() {
     setMsg('')
-    if (!entrega) return setMsg('Escolha a forma de entrega.')
-    if (entrega === 'correios') {
-      const erro = enderecoIncompleto(end)
-      if (erro) return setMsg(erro)
-    }
+    const erro = problemaEntrega(entrega, end)
+    if (erro) return setMsg(erro)
     setBusy(true)
     const r = await reservarItem(itemId)
     setBusy(false)
@@ -183,11 +173,15 @@ export function DetalheItemLoja({
           </p>
           {leilao && (
             <p className="text-xs text-muted">
-              {item.total_lances === 0 ? 'Lance inicial' : `Maior lance · ${item.total_lances} ${item.total_lances === 1 ? 'lance' : 'lances'}`}
+              {item.total_lances === 0
+                ? 'Lance inicial'
+                : `Maior lance · ${item.total_lances} ${item.total_lances === 1 ? 'lance' : 'lances'}`}
               {tempo && <> · {tempo.encerrado ? 'Encerrado' : `termina em ${tempo.texto}`}</>}
             </p>
           )}
-          {item.descricao && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/75">{item.descricao}</p>}
+          {item.descricao && (
+            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink/75">{item.descricao}</p>
+          )}
           <p className="mt-3 text-xs text-muted">
             Entrega:{' '}
             {[item.entrega_encontro && 'em mãos no encontro', item.entrega_correios && 'pelos Correios']
@@ -199,8 +193,8 @@ export function DetalheItemLoja({
         </div>
       </div>
 
-      {/* Ação */}
-      {aberto && (
+      {/* Ação (o Pix continua na tela depois da reserva, mesmo se a última unidade ficou reservada) */}
+      {(aberto || pedidoId) && (
         <div className="mt-6 border-t border-gold-500/15 pt-5">
           {ehDono ? (
             <p className="text-center text-sm text-muted">Este item é seu — é assim que as clientes o veem.</p>
@@ -263,54 +257,14 @@ export function DetalheItemLoja({
             </div>
           ) : (
             <div className="mx-auto max-w-sm">
-              {item.entrega_encontro && item.entrega_correios && (
-                <fieldset className="mb-4">
-                  <legend className={rotulo}>Como você quer receber?</legend>
-                  <div className="flex gap-2">
-                    {(['encontro', 'correios'] as const).map((e) => (
-                      <button
-                        key={e}
-                        type="button"
-                        onClick={() => setEntrega(e)}
-                        aria-pressed={entrega === e}
-                        className={`min-h-[44px] flex-1 rounded-xl border px-3 text-sm transition ${
-                          entrega === e ? 'border-gold-400 bg-gold-500/10 text-gold-300' : 'border-white/10 text-muted'
-                        }`}
-                      >
-                        {e === 'encontro' ? 'Em mãos' : 'Correios'}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-              {entrega === 'correios' && (
-                <div className="mb-2 grid grid-cols-6 gap-2">
-                  {(
-                    [
-                      ['nome', 'Nome de quem recebe', 'col-span-6'],
-                      ['cep', 'CEP', 'col-span-3'],
-                      ['numero', 'Número', 'col-span-3'],
-                      ['rua', 'Rua', 'col-span-6'],
-                      ['complemento', 'Complemento', 'col-span-6'],
-                      ['bairro', 'Bairro', 'col-span-6'],
-                      ['cidade', 'Cidade', 'col-span-4'],
-                      ['uf', 'UF', 'col-span-2'],
-                    ] as Array<[keyof Endereco, string, string]>
-                  ).map(([k, r, c]) => (
-                    <div key={k} className={c}>
-                      <label className={rotulo}>{r}</label>
-                      <input
-                        value={end[k] ?? ''}
-                        onChange={(e) =>
-                          setEnd({ ...end, [k]: k === 'uf' ? e.target.value.toUpperCase().slice(0, 2) : e.target.value })
-                        }
-                        inputMode={k === 'cep' || k === 'numero' ? 'numeric' : undefined}
-                        className="campo"
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
+              <EscolhaEntrega
+                aceitaEncontro={item.entrega_encontro}
+                aceitaCorreios={item.entrega_correios}
+                entrega={entrega}
+                onEntrega={setEntrega}
+                endereco={end}
+                onEndereco={setEnd}
+              />
               <button
                 type="button"
                 onClick={comprar}

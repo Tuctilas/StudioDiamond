@@ -1,17 +1,15 @@
-import { useId, useState } from "react";
+import { useId, useState } from 'react'
 
-import { validarItem } from "#/lib/loja";
-import type { ModoItem } from "#/lib/loja";
-import type { ItemLoja, NovoItem } from "#/lib/loja-queries";
-import { supabase } from "#/lib/supabase";
+import { validarItem } from '#/lib/loja'
+import type { ModoItem } from '#/lib/loja'
+import type { ItemLoja, NovoItem } from '#/lib/loja-queries'
+import { supabase } from '#/lib/supabase'
 
-const rotulo =
-  "mb-1 block text-xs font-semibold uppercase tracking-wider text-muted";
-const MAX_FOTOS = 4;
-const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+const rotulo = 'mb-1 block text-xs font-semibold uppercase tracking-wider text-muted'
+const MAX_FOTOS = 4
+const TIPOS = ['image/jpeg', 'image/png', 'image/webp']
 
-const num = (s: string) =>
-  s.trim() === "" ? null : Number(s.replace(",", "."));
+const num = (s: string) => (s.trim() === '' ? null : Number(s.replace(',', '.')))
 
 /** Formulário de item da Lojinha (criar/editar). Fotos vão para loja-itens/<uid>/. */
 export function FormItemLoja({
@@ -20,82 +18,64 @@ export function FormItemLoja({
   onSalvar,
   onCancelar,
 }: {
-  uid: string;
-  inicial?: ItemLoja;
-  onSalvar: (i: NovoItem, enviar: boolean) => Promise<string | null>;
-  onCancelar?: () => void;
+  uid: string
+  inicial?: ItemLoja
+  onSalvar: (i: NovoItem, enviar: boolean) => Promise<string | null>
+  onCancelar?: () => void
 }) {
-  const id = useId();
+  const id = useId()
   // item já publicado: editar manda de volta para análise; não vira rascunho
-  const publicado =
-    inicial?.status === "ativo" || inicial?.status === "pausado";
-  const [nome, setNome] = useState(inicial?.nome ?? "");
-  const [descricao, setDescricao] = useState(inicial?.descricao ?? "");
-  const [fotos, setFotos] = useState<string[]>(inicial?.fotos ?? []);
-  const [modo, setModo] = useState<ModoItem>(inicial?.modo ?? "fixo");
-  const [preco, setPreco] = useState(
-    inicial?.preco != null ? String(inicial.preco) : "",
-  );
-  const [quantidade, setQuantidade] = useState(
-    String(inicial?.quantidade ?? 1),
-  );
-  const [lanceInicial, setLanceInicial] = useState(
-    inicial?.lance_inicial != null ? String(inicial.lance_inicial) : "",
-  );
-  const [dias, setDias] = useState(String(inicial?.duracao_dias ?? 3));
-  const [encontro, setEncontro] = useState(inicial?.entrega_encontro ?? false);
-  const [correios, setCorreios] = useState(inicial?.entrega_correios ?? false);
-  const [msg, setMsg] = useState("");
-  const [busy, setBusy] = useState(false);
+  const publicado = inicial?.status === 'ativo' || inicial?.status === 'pausado'
+  const [nome, setNome] = useState(inicial?.nome ?? '')
+  const [descricao, setDescricao] = useState(inicial?.descricao ?? '')
+  const [fotos, setFotos] = useState<string[]>(inicial?.fotos ?? [])
+  const [modo, setModo] = useState<ModoItem>(inicial?.modo ?? 'fixo')
+  const [preco, setPreco] = useState(inicial?.preco != null ? String(inicial.preco) : '')
+  const [quantidade, setQuantidade] = useState(String(inicial?.quantidade ?? 1))
+  const [lanceInicial, setLanceInicial] = useState(inicial?.lance_inicial != null ? String(inicial.lance_inicial) : '')
+  const [dias, setDias] = useState(String(inicial?.duracao_dias ?? 3))
+  const [encontro, setEncontro] = useState(inicial?.entrega_encontro ?? false)
+  const [correios, setCorreios] = useState(inicial?.entrega_correios ?? false)
+  const [msg, setMsg] = useState('')
+  const [busy, setBusy] = useState(false)
 
   async function adicionarFotos(files: FileList | null) {
-    if (!files?.length) return;
-    setMsg("");
-    const livres = MAX_FOTOS - fotos.length;
-    const lista = Array.from(files).slice(0, livres);
-    if (lista.some((f) => !TIPOS.includes(f.type)))
-      return setMsg("Use fotos JPG, PNG ou WEBP.");
-    if (lista.some((f) => f.size > 10 * 1024 * 1024))
-      return setMsg("Cada foto pode ter até 10 MB.");
-    setBusy(true);
-    const novas: string[] = [];
+    if (!files?.length) return
+    setMsg('')
+    const livres = MAX_FOTOS - fotos.length
+    const lista = Array.from(files).slice(0, livres)
+    if (lista.some((f) => !TIPOS.includes(f.type))) return setMsg('Use fotos JPG, PNG ou WEBP.')
+    if (lista.some((f) => f.size > 10 * 1024 * 1024)) return setMsg('Cada foto pode ter até 10 MB.')
+    setBusy(true)
+    const novas: string[] = []
     for (const f of lista) {
-      const ext =
-        f.type === "image/png"
-          ? "png"
-          : f.type === "image/webp"
-            ? "webp"
-            : "jpg";
-      const path = `${uid}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage
-        .from("loja-itens")
-        .upload(path, f);
+      const ext = f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg'
+      const path = `${uid}/${crypto.randomUUID()}.${ext}`
+      const { error } = await supabase.storage.from('loja-itens').upload(path, f)
       if (error) {
-        setMsg(`Erro ao enviar foto: ${error.message}`);
-        break;
+        setMsg(`Erro ao enviar foto: ${error.message}`)
+        break
       }
-      novas.push(
-        supabase.storage.from("loja-itens").getPublicUrl(path).data.publicUrl,
-      );
+      novas.push(supabase.storage.from('loja-itens').getPublicUrl(path).data.publicUrl)
     }
-    setFotos((a) => [...a, ...novas].slice(0, MAX_FOTOS));
-    setBusy(false);
+    setFotos((a) => [...a, ...novas].slice(0, MAX_FOTOS))
+    setBusy(false)
   }
 
   async function salvar(enviar: boolean) {
-    setMsg("");
+    setMsg('')
     const item: NovoItem = {
       nome: nome.trim(),
       descricao: descricao.trim() || null,
       fotos,
       modo,
-      preco: modo === "fixo" ? num(preco) : null,
-      quantidade: modo === "fixo" ? (num(quantidade) ?? 0) : 1,
-      lance_inicial: modo === "leilao" ? num(lanceInicial) : null,
-      duracao_dias: modo === "leilao" ? num(dias) : null,
+      preco: modo === 'fixo' ? num(preco) : null,
+      quantidade: modo === 'fixo' ? (num(quantidade) ?? 0) : 1,
+      lance_inicial: modo === 'leilao' ? num(lanceInicial) : null,
+      duracao_dias: modo === 'leilao' ? num(dias) : null,
       entrega_encontro: encontro,
       entrega_correios: correios,
-    };
+    }
     const erro = validarItem({
       nome: item.nome,
       modo,
@@ -107,12 +87,12 @@ export function FormItemLoja({
       correios,
       // rascunho pode ficar sem foto; o resto o banco exige sempre
       fotos: enviar ? fotos.length : Math.max(1, fotos.length),
-    });
-    if (erro) return setMsg(erro);
-    setBusy(true);
-    const r = await onSalvar(item, enviar);
-    setBusy(false);
-    if (r) setMsg(r);
+    })
+    if (erro) return setMsg(erro)
+    setBusy(true)
+    const r = await onSalvar(item, enviar)
+    setBusy(false)
+    if (r) setMsg(r)
   }
 
   return (
@@ -141,9 +121,7 @@ export function FormItemLoja({
           rows={3}
           className="campo"
         />
-        <p className="mt-1 text-[11px] text-muted">
-          Telefones, @ e links são removidos automaticamente.
-        </p>
+        <p className="mt-1 text-[11px] text-muted">Telefones, @ e links são removidos automaticamente.</p>
       </div>
 
       <div>
@@ -152,10 +130,7 @@ export function FormItemLoja({
         </p>
         <div className="flex flex-wrap gap-2">
           {fotos.map((f) => (
-            <div
-              key={f}
-              className="relative h-20 w-20 overflow-hidden rounded-lg"
-            >
+            <div key={f} className="relative h-20 w-20 overflow-hidden rounded-lg">
               <img src={f} alt="" className="h-full w-full object-cover" />
               <button
                 type="button"
@@ -172,12 +147,12 @@ export function FormItemLoja({
               +
               <input
                 type="file"
-                accept={TIPOS.join(",")}
+                accept={TIPOS.join(',')}
                 multiple
                 className="sr-only"
                 onChange={(e) => {
-                  void adicionarFotos(e.target.files);
-                  e.target.value = "";
+                  void adicionarFotos(e.target.files)
+                  e.target.value = ''
                 }}
               />
             </label>
@@ -186,14 +161,12 @@ export function FormItemLoja({
       </div>
 
       <div>
-        <p className={rotulo}>
-          Tipo de venda{inicial ? " (não muda depois de criado)" : ""}
-        </p>
+        <p className={rotulo}>Tipo de venda{inicial ? ' (não muda depois de criado)' : ''}</p>
         <div className="flex gap-2">
           {(
             [
-              ["fixo", "Preço fixo"],
-              ["leilao", "Leilão"],
+              ['fixo', 'Preço fixo'],
+              ['leilao', 'Leilão'],
             ] as const
           ).map(([m, r]) => (
             <button
@@ -203,9 +176,7 @@ export function FormItemLoja({
               disabled={!!inicial && modo !== m}
               onClick={() => setModo(m)}
               className={`min-h-[44px] flex-1 rounded-xl border px-3 text-sm transition ${
-                modo === m
-                  ? "border-gold-400 bg-gold-500/10 text-gold-300"
-                  : "border-white/10 text-muted"
+                modo === m ? 'border-gold-400 bg-gold-500/10 text-gold-300' : 'border-white/10 text-muted'
               }`}
             >
               {r}
@@ -214,7 +185,7 @@ export function FormItemLoja({
         </div>
       </div>
 
-      {modo === "fixo" ? (
+      {modo === 'fixo' ? (
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor={`${id}-preco`} className={rotulo}>
@@ -235,7 +206,7 @@ export function FormItemLoja({
             <input
               id={`${id}-qtd`}
               value={quantidade}
-              onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, ""))}
+              onChange={(e) => setQuantidade(e.target.value.replace(/\D/g, ''))}
               inputMode="numeric"
               className="campo"
             />
@@ -259,22 +230,16 @@ export function FormItemLoja({
             <label htmlFor={`${id}-dias`} className={rotulo}>
               Duração
             </label>
-            <select
-              id={`${id}-dias`}
-              value={dias}
-              onChange={(e) => setDias(e.target.value)}
-              className="campo"
-            >
+            <select id={`${id}-dias`} value={dias} onChange={(e) => setDias(e.target.value)} className="campo">
               {[1, 2, 3, 4, 5, 6, 7].map((d) => (
                 <option key={d} value={d}>
-                  {d} {d === 1 ? "dia" : "dias"}
+                  {d} {d === 1 ? 'dia' : 'dias'}
                 </option>
               ))}
             </select>
           </div>
           <p className="col-span-2 text-[11px] text-muted">
-            O leilão começa quando o item for aprovado. Depois do primeiro lance
-            ele não pode ser editado.
+            O leilão começa quando o item for aprovado. Depois do primeiro lance ele não pode ser editado.
           </p>
         </div>
       )}
@@ -282,20 +247,12 @@ export function FormItemLoja({
       <div>
         <p className={rotulo}>Entrega</p>
         <label className="flex min-h-[40px] items-center gap-2 text-sm text-ink/85">
-          <input
-            type="checkbox"
-            checked={encontro}
-            onChange={(e) => setEncontro(e.target.checked)}
-          />{" "}
-          Em mãos no encontro
+          <input type="checkbox" checked={encontro} onChange={(e) => setEncontro(e.target.checked)} /> Em mãos no
+          encontro
         </label>
         <label className="flex min-h-[40px] items-center gap-2 text-sm text-ink/85">
-          <input
-            type="checkbox"
-            checked={correios}
-            onChange={(e) => setCorreios(e.target.checked)}
-          />{" "}
-          Pelos Correios (frete incluso no preço)
+          <input type="checkbox" checked={correios} onChange={(e) => setCorreios(e.target.checked)} /> Pelos Correios
+          (frete incluso no preço)
         </label>
       </div>
 
@@ -321,15 +278,11 @@ export function FormItemLoja({
           </button>
         )}
         {onCancelar && (
-          <button
-            type="button"
-            onClick={onCancelar}
-            className="min-h-[44px] px-3 text-sm text-muted hover:text-ink"
-          >
+          <button type="button" onClick={onCancelar} className="min-h-[44px] px-3 text-sm text-muted hover:text-ink">
             Cancelar
           </button>
         )}
       </div>
     </div>
-  );
+  )
 }

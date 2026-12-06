@@ -48,6 +48,13 @@ function AuthGate() {
                 Moderação
               </Link>
               <Link
+                to="/painel/loja-admin"
+                activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-gold-500/40 px-4 text-gold-400 transition hover:bg-gold-500/10"
+              >
+                Lojinha
+              </Link>
+              <Link
                 to="/painel/elogios"
                 activeProps={{ className: 'border-gold-500 text-gold-300' }}
                 className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-gold-500/40 px-4 text-gold-400 transition hover:bg-gold-500/10"
@@ -132,6 +139,13 @@ function AuthGate() {
                     className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
                   >
                     Minhas assinaturas
+                  </Link>
+                  <Link
+                    to="/painel/compras"
+                    activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
+                  >
+                    Minhas compras
                   </Link>
                   <Link
                     to="/painel/presentes"
