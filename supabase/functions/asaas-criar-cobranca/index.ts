@@ -265,9 +265,19 @@ Deno.serve(async (req) => {
       if (errPrep) return json({ error: errPrep.message }, 400)
       const linha = Array.isArray(prep) ? prep[0] : prep
       if (!linha) return json({ error: 'Pedido não encontrado.' }, 400)
+      // Cliente que fechou a tela e pediu de novo: cancela a cobrança anterior no Asaas
+      // (se já foi paga, o DELETE falha e o banco ainda acha o pedido por ela).
+      const { data: atual } = await admin
+        .from('loja_pedidos')
+        .select('asaas_payment_id')
+        .eq('id', pedidoId)
+        .maybeSingle()
+      if (atual?.asaas_payment_id) {
+        await asaas(`/payments/${atual.asaas_payment_id}`, { method: 'DELETE' }).catch(() => null)
+      }
       const r = await gerarPix(Number(linha.valor), `Lojinha — ${linha.descricao}`, `loja:${pedidoId}`)
-      // Cliente que fechou a tela e pediu de novo: a cobrança nova substitui a anterior.
-      await admin.rpc('anexar_cobranca_loja', { p_pedido: pedidoId, p_payment_id: r.paymentId })
+      const { error: errAnexo } = await admin.rpc('anexar_cobranca_loja', { p_pedido: pedidoId, p_payment_id: r.paymentId })
+      if (errAnexo) return json({ error: 'Não foi possível registrar o Pix. Tente de novo.' }, 500)
       return json({ paymentId: r.paymentId, invoiceUrl: r.invoiceUrl, pixPayload: r.pixPayload, pixImage: r.pixImage })
     }
 

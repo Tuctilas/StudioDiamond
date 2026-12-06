@@ -114,6 +114,22 @@ create index if not exists loja_pedidos_profile_idx on public.loja_pedidos(profi
 create index if not exists loja_pedidos_status_idx on public.loja_pedidos(status, expira_em);
 
 -- Lances visíveis a todos, sem quem deu (apelido mascarado).
+-- Toda cobrança Pix gerada para um pedido (gerar de novo não perde a anterior).
+create table if not exists public.loja_cobrancas (
+  payment_id text primary key,
+  pedido_id uuid not null references public.loja_pedidos(id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+-- Endereço informado antes do pagamento: a modelo só vê depois do Pix confirmado.
+create table if not exists public.loja_enderecos_pendentes (
+  pedido_id uuid primary key references public.loja_pedidos(id) on delete cascade,
+  endereco jsonb not null
+);
+alter table public.loja_cobrancas enable row level security;
+alter table public.loja_enderecos_pendentes enable row level security;
+revoke all on public.loja_cobrancas from anon, authenticated;
+revoke all on public.loja_enderecos_pendentes from anon, authenticated;
+
 create or replace view public.loja_lances_publicos as
   select l.item_id, l.valor, l.criado_em,
          case when char_length(coalesce(l.apelido, '')) < 3 then '•••'
@@ -141,11 +157,24 @@ declare
   v_livre boolean := coalesce(current_setting('lojinha.sistema', true), '') = '1'
     or auth.uid() is null
     or public.has_role(auth.uid(), 'admin');
+  v_dono text;
+  v_foto text;
 begin
   new.nome := public.limpar_contato(new.nome);
   new.descricao := public.limpar_contato(new.descricao);
   new.atualizado_em := now();
   if new.modo = 'leilao' then new.quantidade := 1; end if;
+
+  -- fotos só do bucket loja-itens, na pasta da dona (uma URL externa poderia trocar a imagem depois de aprovada)
+  if tg_op = 'INSERT' or new.fotos is distinct from old.fotos then
+    select user_id::text into v_dono from public.profiles where id = new.profile_id;
+    foreach v_foto in array coalesce(new.fotos, '{}') loop
+      if v_foto not like 'https://%/storage/v1/object/public/loja-itens/' || v_dono || '/%'
+         or v_foto like '%..%' then
+        raise exception 'Foto inválida';
+      end if;
+    end loop;
+  end if;
 
   if tg_op = 'INSERT' then
     if not v_livre then
@@ -165,9 +194,10 @@ begin
       new.modo := old.modo;
       new.termina_em := old.termina_em;
       new.motivo_recusa := old.motivo_recusa;
-      -- a dona só pode: rascunho, em_analise, pausado; e voltar de pausado para ativo
+      -- a dona só pode: rascunho, em_analise; pausar o que está ativo; e voltar de pausado para ativo
       if new.status is distinct from old.status
-         and new.status not in ('rascunho','em_analise','pausado')
+         and new.status not in ('rascunho','em_analise')
+         and not (old.status = 'ativo' and new.status = 'pausado')
          and not (old.status = 'pausado' and new.status = 'ativo') then
         new.status := old.status;
       end if;
@@ -244,6 +274,17 @@ begin
   select * into v from public.loja_itens where id = p_item for update;
   if not found then raise exception 'Item indisponível'; end if;
   if public.eh_dono(v.profile_id) then raise exception 'Você não pode comprar o próprio item'; end if;
+  -- já reservou este item e o prazo corre: devolve a mesma reserva
+  select id into v_pedido from public.loja_pedidos
+   where item_id = p_item and comprador_id = auth.uid() and lance_id is null
+     and status = 'aguardando_pagamento' and expira_em > public.agora()
+   limit 1;
+  if v_pedido is not null then return v_pedido; end if;
+  if (select count(*) from public.loja_pedidos
+       where comprador_id = auth.uid() and lance_id is null
+         and status = 'aguardando_pagamento' and expira_em > public.agora()) >= 3 then
+    raise exception 'Você já tem 3 reservas abertas. Pague ou espere expirar.';
+  end if;
   if v.status <> 'ativo' or v.modo <> 'fixo' or v.quantidade < 1 or not public.pode_vender(v.profile_id) then
     raise exception 'Item indisponível';
   end if;
@@ -289,14 +330,32 @@ begin
   else
     raise exception 'Forma de entrega não aceita';
   end if;
-  update public.loja_pedidos set entrega = p_entrega, endereco = p_endereco where id = v.id;
+  update public.loja_pedidos set entrega = p_entrega, endereco = null where id = v.id;
+  if p_endereco is null then
+    delete from public.loja_enderecos_pendentes where pedido_id = v.id;
+  else
+    insert into public.loja_enderecos_pendentes (pedido_id, endereco) values (v.id, p_endereco)
+    on conflict (pedido_id) do update set endereco = excluded.endereco;
+  end if;
   return query select v.valor, i.nome;
 end $$;
 
 create or replace function public.anexar_cobranca_loja(p_pedido uuid, p_payment_id text)
 returns void language sql security definer set search_path = public as $$
+  insert into public.loja_cobrancas (payment_id, pedido_id) values (p_payment_id, p_pedido)
+  on conflict (payment_id) do nothing;
   update public.loja_pedidos set asaas_payment_id = p_payment_id where id = p_pedido;
 $$;
+
+-- Pedido de uma cobrança (a atual ou uma gerada antes).
+create or replace function public.pedido_da_cobranca_loja(p_payment_id text)
+returns uuid language sql stable security definer set search_path = public as $$
+  select coalesce(
+    (select pedido_id from public.loja_cobrancas where payment_id = p_payment_id),
+    (select id from public.loja_pedidos where asaas_payment_id = p_payment_id)
+  );
+$$;
+revoke all on function public.pedido_da_cobranca_loja(text) from public, anon, authenticated;
 
 -- Webhook: Pix confirmado. Idempotente; no-op se o pagamento não é da lojinha
 -- ou se o valor pago não cobre o cobrado. Nunca credita pedido cancelado sem estoque.
@@ -304,7 +363,7 @@ create or replace function public.confirmar_pedido_loja(p_payment_id text, p_val
 returns void language plpgsql security definer set search_path = public as $$
 declare v public.loja_pedidos%rowtype; i public.loja_itens%rowtype; v_wallet uuid;
 begin
-  select * into v from public.loja_pedidos where asaas_payment_id = p_payment_id for update;
+  select * into v from public.loja_pedidos where id = public.pedido_da_cobranca_loja(p_payment_id) for update;
   if not found then return; end if;
   if v.status not in ('aguardando_pagamento','cancelado') then return; end if;
   if p_valor_pago is not null and p_valor_pago + 0.01 < v.valor then return; end if;
@@ -319,7 +378,8 @@ begin
        where id = i.id;
       perform set_config('lojinha.sistema', '', true);
     else
-      update public.loja_pedidos set status = 'pago_cancelado', pago_em = now() where id = v.id;
+      update public.loja_pedidos set status = 'pago_cancelado', pago_em = now(), endereco = null where id = v.id;
+      delete from public.loja_enderecos_pendentes where pedido_id = v.id;
       return;
     end if;
   end if;
@@ -329,8 +389,10 @@ begin
           'Lojinha: ' || i.nome, 'pendente')
   returning id into v_wallet;
   update public.loja_pedidos
-     set status = 'pago', pago_em = now(), wallet_entry_id = v_wallet
+     set status = 'pago', pago_em = now(), wallet_entry_id = v_wallet,
+         endereco = (select endereco from public.loja_enderecos_pendentes where pedido_id = v.id)
    where id = v.id;
+  delete from public.loja_enderecos_pendentes where pedido_id = v.id;
 end $$;
 
 revoke all on function public.preparar_pagamento_loja(uuid, uuid, text, jsonb) from public, anon, authenticated;
@@ -408,6 +470,7 @@ begin
     for update of o
   loop
     update public.loja_pedidos set status = 'cancelado' where id = p.id;
+    delete from public.loja_enderecos_pendentes where pedido_id = p.id;
     if p.modo = 'fixo' then
       update public.loja_itens
          set quantidade = quantidade + 1,
@@ -521,7 +584,7 @@ create or replace function public.estornar_pedido_loja_por_pagamento(p_payment_i
 returns void language plpgsql security definer set search_path = public as $$
 declare v_id uuid;
 begin
-  select id into v_id from public.loja_pedidos where asaas_payment_id = p_payment_id;
+  v_id := public.pedido_da_cobranca_loja(p_payment_id);
   if v_id is not null then perform public.estornar_pedido_loja_interno(v_id); end if;
 end $$;
 

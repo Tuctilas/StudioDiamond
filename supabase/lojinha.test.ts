@@ -594,3 +594,122 @@ describe('lojinha — pós-venda e estorno', () => {
     )
   })
 })
+
+describe('lojinha — correções da revisão final', () => {
+  it('rascunho não vira ativo passando por pausado', async () => {
+    const b = await novoBanco()
+    const m = await b.criarModelo({ plano: 'ouro' })
+    const id = await novoItem(b, m)
+    await b.comoUsuario(m.userId)
+    await b.db.query(`update loja_itens set status = 'pausado' where id = $1`, [id])
+    await b.db.query(`update loja_itens set status = 'ativo' where id = $1`, [id])
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('rascunho')
+  })
+
+  it('item editado (em análise) não volta ao ar passando por pausado', async () => {
+    const b = await novoBanco()
+    const m = await b.criarModelo({ plano: 'ouro' })
+    const id = await novoItem(b, m)
+    await aprovar(b, id)
+    await b.comoUsuario(m.userId)
+    await b.db.query(`update loja_itens set nome = 'Outra coisa' where id = $1`, [id])
+    await b.db.query(`update loja_itens set status = 'pausado' where id = $1`, [id])
+    await b.db.query(`update loja_itens set status = 'ativo' where id = $1`, [id])
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('em_analise')
+  })
+
+  it('item aprovado ainda pausa e volta ao ar', async () => {
+    const b = await novoBanco()
+    const m = await b.criarModelo({ plano: 'ouro' })
+    const id = await novoItem(b, m)
+    await aprovar(b, id)
+    await b.comoUsuario(m.userId)
+    await b.db.query(`update loja_itens set status = 'pausado' where id = $1`, [id])
+    await b.db.query(`update loja_itens set status = 'ativo' where id = $1`, [id])
+    expect((await linha<{ status: string }>(b, `select status from loja_itens where id=$1`, [id])).status).toBe('ativo')
+  })
+
+  it('Pix antigo pago depois de gerar um novo ainda confirma o pedido, uma vez só', async () => {
+    const b = await novoBanco()
+    const { m, id } = await itemFixoAtivo(b)
+    const c = await b.criarCliente()
+    const pedido = await reservar(b, c, id)
+    await b.comoServico()
+    await b.db.query(`select * from preparar_pagamento_loja($1, $2, 'encontro', null)`, [pedido, c])
+    await b.db.query(`select anexar_cobranca_loja($1, 'pay_velho')`, [pedido])
+    await b.db.query(`select anexar_cobranca_loja($1, 'pay_novo')`, [pedido])
+    await b.db.query(`select confirmar_pedido_loja('pay_velho', 200)`)
+    await b.db.query(`select confirmar_pedido_loja('pay_novo', 200)`)
+    expect((await linha<{ status: string }>(b, `select status from loja_pedidos where id=$1`, [pedido])).status).toBe('pago')
+    const w = (await b.db.query(`select 1 from wallet_entries where profile_id=$1`, [m.profileId])).rows
+    expect(w).toHaveLength(1)
+    await b.db.query(`select estornar_pedido_loja_por_pagamento('pay_velho')`)
+    expect((await linha<{ status: string }>(b, `select status from loja_pedidos where id=$1`, [pedido])).status).toBe('estornado')
+  })
+
+  it('foto fora da pasta da dona no bucket é recusada', async () => {
+    const b = await novoBanco()
+    const m = await b.criarModelo({ plano: 'ouro' })
+    await expect(novoItem(b, m, { fotos: ['https://outro-site.com/x.jpg'] })).rejects.toThrow('Foto inválida')
+    const ok = `https://abc.supabase.co/storage/v1/object/public/loja-itens/${m.userId}/a.jpg`
+    await expect(novoItem(b, m, { fotos: [ok] })).resolves.toBeTruthy()
+    const outraDona = `https://abc.supabase.co/storage/v1/object/public/loja-itens/${await b.criarCliente()}/a.jpg`
+    await expect(novoItem(b, m, { fotos: [outraDona] })).rejects.toThrow('Foto inválida')
+  })
+
+  it('modelo só vê o endereço depois do pagamento', async () => {
+    const b = await novoBanco()
+    const { m, id } = await itemFixoAtivo(b, 'ouro', { entrega_correios: true })
+    const c = await b.criarCliente()
+    const pedido = await reservar(b, c, id)
+    await b.comoServico()
+    await b.db.query(`select * from preparar_pagamento_loja($1,$2,'correios',$3)`, [pedido, c, JSON.stringify(ENDERECO)])
+    await b.db.query(`select anexar_cobranca_loja($1,'pay_end')`, [pedido])
+    await b.comoUsuario(m.userId)
+    const antes = (await b.db.query<{ endereco: unknown }>(`select endereco from loja_pedidos where id=$1`, [pedido])).rows[0]
+    expect(antes.endereco).toBeNull()
+    await b.comoServico()
+    await b.db.query(`select confirmar_pedido_loja('pay_end', 200)`)
+    await b.comoUsuario(m.userId)
+    const depoisPago = (await b.db.query<{ endereco: { cep: string } }>(`select endereco from loja_pedidos where id=$1`, [pedido])).rows[0]
+    expect(depoisPago.endereco.cep).toBe('30000-000')
+  })
+
+  it('pedido vencido e Pix atrasado não guardam o endereço', async () => {
+    const b = await novoBanco()
+    await b.agora(T0)
+    const { id } = await itemFixoAtivo(b, 'ouro', { entrega_correios: true })
+    const c = await b.criarCliente()
+    const pedido = await reservar(b, c, id)
+    await b.comoServico()
+    await b.db.query(`select * from preparar_pagamento_loja($1,$2,'correios',$3)`, [pedido, c, JSON.stringify(ENDERECO)])
+    await b.db.query(`select anexar_cobranca_loja($1,'pay_tarde')`, [pedido])
+    // outra cliente leva a última unidade depois que a reserva vence
+    await processar(b, 31)
+    await reservar(b, await b.criarCliente(), id)
+    await b.comoServico()
+    await b.db.query(`select confirmar_pedido_loja('pay_tarde', 200)`)
+    const p = await linha<{ status: string; endereco: unknown }>(b, `select status, endereco from loja_pedidos where id=$1`, [pedido])
+    expect(p).toEqual({ status: 'pago_cancelado', endereco: null })
+    const n = await linha<{ n: number }>(b, `select count(*)::int as n from loja_enderecos_pendentes where pedido_id=$1`, [pedido])
+    expect(n.n).toBe(0)
+  })
+
+  it('mesma cliente comprando de novo recebe a mesma reserva', async () => {
+    const b = await novoBanco()
+    const { id } = await itemFixoAtivo(b, 'ouro', { quantidade: 3 })
+    const c = await b.criarCliente()
+    const p1 = await reservar(b, c, id)
+    const p2 = await reservar(b, c, id)
+    expect(p2).toBe(p1)
+    expect((await linha<{ quantidade: number }>(b, `select quantidade from loja_itens where id=$1`, [id])).quantidade).toBe(2)
+  })
+
+  it('cliente tem no máximo 3 reservas abertas', async () => {
+    const b = await novoBanco()
+    const c = await b.criarCliente()
+    for (let i = 0; i < 3; i++) await reservar(b, c, (await itemFixoAtivo(b)).id)
+    const quarto = (await itemFixoAtivo(b)).id
+    await expect(reservar(b, c, quarto)).rejects.toThrow('Você já tem 3 reservas abertas')
+  })
+})

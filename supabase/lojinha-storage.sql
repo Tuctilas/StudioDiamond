@@ -14,9 +14,9 @@ create policy "loja: leitura publica" on storage.objects
 drop policy if exists "loja: dono envia" on storage.objects;
 create policy "loja: dono envia" on storage.objects
   for insert with check (bucket_id = 'loja-itens' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Sem UPDATE: trocar o arquivo de uma foto já aprovada burlaria a moderação.
+-- O site sempre envia com nome novo (uuid); para trocar, remove e envia outra.
 drop policy if exists "loja: dono atualiza" on storage.objects;
-create policy "loja: dono atualiza" on storage.objects
-  for update using (bucket_id = 'loja-itens' and (storage.foldername(name))[1] = auth.uid()::text);
 drop policy if exists "loja: dono exclui" on storage.objects;
 create policy "loja: dono exclui" on storage.objects
   for delete using (bucket_id = 'loja-itens' and (storage.foldername(name))[1] = auth.uid()::text);

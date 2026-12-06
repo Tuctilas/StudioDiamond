@@ -38,6 +38,10 @@ Deno.serve(async (req) => {
     Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
   )
 
+  // Lojinha: se a função falhar (ex.: banco ocupado), responde 500 para o Asaas
+  // reenviar; as funções são idempotentes.
+  let erroLoja: string | null = null
+
   if (paymentId) {
     if (tipo === 'PAYMENT_CONFIRMED' || tipo === 'PAYMENT_RECEIVED') {
       // Tenta confirmar como assinatura VIP e como plano — cada função é
@@ -45,16 +49,26 @@ Deno.serve(async (req) => {
       await admin.rpc('confirmar_pagamento_vip', { p_payment_id: paymentId, p_valor_pago: valorPago })
       await admin.rpc('confirmar_pagamento_plano', { p_payment_id: paymentId, p_valor_pago: valorPago })
       await admin.rpc('confirmar_presente', { p_payment_id: paymentId, p_valor_pago: valorPago })
-      await admin.rpc('confirmar_pedido_loja', { p_payment_id: paymentId, p_valor_pago: valorPago })
+      const { error } = await admin.rpc('confirmar_pedido_loja', { p_payment_id: paymentId, p_valor_pago: valorPago })
+      if (error && error.code !== 'PGRST202') erroLoja = error.message // PGRST202: função ainda não existe
     } else if (tipo === 'PAYMENT_REFUNDED' || tipo === 'PAYMENT_CHARGEBACK_REQUESTED') {
       await admin.from('vip_charges').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
       await admin.from('plan_charges').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
       await admin.from('gift_sends').update({ status: 'refunded' }).eq('asaas_payment_id', paymentId)
-      await admin.rpc('estornar_pedido_loja_por_pagamento', { p_payment_id: paymentId })
+      const { error } = await admin.rpc('estornar_pedido_loja_por_pagamento', { p_payment_id: paymentId })
+      if (error && error.code !== 'PGRST202') erroLoja = error.message // PGRST202: função ainda não existe
     }
   }
 
-  // Sempre 200: o Asaas reenvia se não receber 200.
+  if (erroLoja) {
+    console.error('lojinha webhook', paymentId, erroLoja)
+    return new Response(JSON.stringify({ ok: false }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+
+  // 200: o Asaas reenvia se não receber 200.
   return new Response(JSON.stringify({ ok: true }), {
     headers: { 'Content-Type': 'application/json' },
   })
