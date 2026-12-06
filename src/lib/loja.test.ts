@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { lanceMinimo, mascararApelido, tempoRestante, textoStatusPedido, validarItem } from './loja'
+import { fmtCentavos, lanceMinimo, mascararApelido, tempoRestante, textoStatusPedido, validarItem } from './loja'
 
 describe('lanceMinimo', () => {
   it('sem lance vale o lance inicial; com lance, maior + R$ 5', () => {
@@ -65,5 +65,13 @@ describe('validarItem', () => {
     expect(validarItem({ ...base, preco: 0 })).toBe('Informe o preço.')
     expect(validarItem({ ...base, modo: 'leilao', lanceInicial: null, dias: 3 })).toBe('Informe o lance inicial.')
     expect(validarItem({ ...base, quantidade: 0 })).toBe('A quantidade mínima é 1.')
+  })
+})
+
+describe('fmtCentavos', () => {
+  it('sempre mostra os centavos', () => {
+    expect(fmtCentavos(212.5)).toBe('R$ 212,50')
+    expect(fmtCentavos(153)).toBe('R$ 153,00')
+    expect(fmtCentavos(1234.567)).toBe('R$ 1.234,57')
   })
 })

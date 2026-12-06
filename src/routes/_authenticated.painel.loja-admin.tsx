@@ -81,7 +81,10 @@ function LojaAdmin() {
           <button
             key={a}
             type="button"
-            onClick={() => setAba(a)}
+            onClick={() => {
+              setAba(a)
+              setMsg('')
+            }}
             className={`min-h-[40px] rounded-full border px-4 text-sm transition ${
               aba === a ? 'border-gold-500 text-gold-300' : 'border-line text-muted hover:text-ink'
             }`}

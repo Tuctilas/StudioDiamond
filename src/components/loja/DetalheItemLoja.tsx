@@ -304,7 +304,7 @@ function Moldura({ onFechar, children }: { onFechar: () => void; children: React
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/80 backdrop-blur-sm sm:items-center sm:p-6"
       onClick={onFechar}
     >
       <div

@@ -81,3 +81,8 @@ export function validarItem(i: {
   if (!i.encontro && !i.correios) return 'Escolha pelo menos uma forma de entrega.'
   return null
 }
+
+/** Valor em reais sempre com centavos (ex.: R$ 212,50) — para repasses e taxas. */
+export function fmtCentavos(v: number): string {
+  return `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+}

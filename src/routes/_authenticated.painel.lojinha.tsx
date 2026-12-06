@@ -2,7 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { useCallback, useEffect, useState } from 'react'
 
 import { FormItemLoja } from '#/components/loja/FormItemLoja'
-import { textoStatusPedido } from '#/lib/loja'
+import { fmtCentavos, textoStatusPedido } from '#/lib/loja'
 import {
   apagarItem,
   getItensDaModelo,
@@ -122,7 +122,10 @@ function PainelLojinha() {
           <button
             key={a}
             type="button"
-            onClick={() => setAba(a)}
+            onClick={() => {
+              setAba(a)
+              setMsg('')
+            }}
             className={`min-h-[40px] rounded-full border px-4 text-sm transition ${
               aba === a ? 'border-gold-500 text-gold-300' : 'border-line text-muted hover:text-ink'
             }`}
@@ -264,9 +267,10 @@ function PedidoModelo({
         <span className="text-xs uppercase tracking-wider text-gold-300">{textoStatusPedido(p.status)}</span>
       </div>
       <p className="mt-1 text-xs text-muted">
-        {fmtBRL(p.valor)} · você recebe {fmtBRL(Math.round(liquido * 100) / 100)}
-        {Number(p.taxa_pct) > 0 ? ` (taxa ${Number(p.taxa_pct)}%)` : ''} ·{' '}
-        {p.entrega === 'correios' ? 'Correios' : p.entrega === 'encontro' ? 'Em mãos' : '—'} ·{' '}
+        {fmtBRL(p.valor)}
+        {!['pago_cancelado', 'estornado'].includes(p.status) &&
+          ` · você recebe ${fmtCentavos(liquido)}${Number(p.taxa_pct) > 0 ? ` (taxa ${Number(p.taxa_pct)}%)` : ''}`}{' '}
+        · {p.entrega === 'correios' ? 'Correios' : p.entrega === 'encontro' ? 'Em mãos' : '—'} ·{' '}
         {new Date(p.criado_em).toLocaleDateString('pt-BR')}
       </p>
 
