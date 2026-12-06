@@ -508,3 +508,89 @@ describe('lojinha — leilão', () => {
     expect(w.status).toBe('confirmado')
   })
 })
+
+/** Pedido fixo pago pelos Correios (endereço gravado). */
+async function pedidoPago(b: Banco) {
+  await b.agora(T0)
+  const { m, id } = await itemFixoAtivo(b, 'ouro', { entrega_correios: true })
+  const c = await b.criarCliente()
+  const pedido = await reservar(b, c, id)
+  await b.comoServico()
+  await b.db.query(`select * from preparar_pagamento_loja($1,$2,'correios',$3)`, [pedido, c, JSON.stringify(ENDERECO)])
+  await b.db.query(`select anexar_cobranca_loja($1,'pay_pv')`, [pedido])
+  await b.db.query(`select confirmar_pedido_loja('pay_pv', 200)`)
+  return { m, c, pedido }
+}
+
+describe('lojinha — pós-venda e estorno', () => {
+  it('dona marca enviado e entregue; outra pessoa não', async () => {
+    const b = await novoBanco()
+    const { m, c, pedido } = await pedidoPago(b)
+    await b.comoUsuario(c)
+    await expect(b.db.query(`select marcar_pedido_loja($1,'enviado',null)`, [pedido])).rejects.toThrow('Sem permissão')
+    await b.comoUsuario(m.userId)
+    await b.db.query(`select marcar_pedido_loja($1,'enviado','BR123')`, [pedido])
+    await b.db.query(`select marcar_pedido_loja($1,'entregue',null)`, [pedido])
+    const p = await linha<{ status: string; rastreio: string; enviado_em: Date | null; entregue_em: Date | null }>(
+      b, `select status, rastreio, enviado_em, entregue_em from loja_pedidos where id=$1`, [pedido])
+    expect(p.status).toBe('entregue')
+    expect(p.rastreio).toBe('BR123')
+    expect(p.enviado_em).not.toBeNull()
+    expect(p.entregue_em).not.toBeNull()
+  })
+
+  it('cliente confirma o recebimento e libera na hora', async () => {
+    const b = await novoBanco()
+    const { m, c, pedido } = await pedidoPago(b)
+    await b.comoUsuario(m.userId)
+    await b.db.query(`select marcar_pedido_loja($1,'enviado',null)`, [pedido])
+    await b.comoUsuario(m.userId)
+    await expect(b.db.query(`select confirmar_recebimento_loja($1)`, [pedido])).rejects.toThrow('Sem permissão')
+    await b.comoUsuario(c)
+    await b.db.query(`select confirmar_recebimento_loja($1)`, [pedido])
+    expect(await linha(b, `select status, endereco from loja_pedidos where id=$1`, [pedido])).toEqual({
+      status: 'liberado',
+      endereco: null,
+    })
+    expect((await linha<{ status: string }>(b, `select status from wallet_entries where profile_id=$1`, [m.profileId])).status)
+      .toBe('confirmado')
+  })
+
+  it('estorno pelo admin rejeita o crédito e apaga o endereço', async () => {
+    const b = await novoBanco()
+    const { m, c, pedido } = await pedidoPago(b)
+    await b.comoUsuario(c)
+    await expect(b.db.query(`select estornar_pedido_loja($1)`, [pedido])).rejects.toThrow('Sem permissão')
+    await b.comoAdmin(await b.criarCliente())
+    await b.db.query(`select estornar_pedido_loja($1)`, [pedido])
+    expect(await linha(b, `select status, endereco from loja_pedidos where id=$1`, [pedido])).toEqual({
+      status: 'estornado',
+      endereco: null,
+    })
+    expect((await linha<{ status: string }>(b, `select status from wallet_entries where profile_id=$1`, [m.profileId])).status)
+      .toBe('rejeitado')
+  })
+
+  it('estorno pelo webhook usa o payment id', async () => {
+    const b = await novoBanco()
+    const { m, pedido } = await pedidoPago(b)
+    await b.comoServico()
+    await b.db.query(`select estornar_pedido_loja_por_pagamento('pay_pv')`)
+    expect((await linha<{ status: string }>(b, `select status from loja_pedidos where id=$1`, [pedido])).status).toBe('estornado')
+    expect((await linha<{ status: string }>(b, `select status from wallet_entries where profile_id=$1`, [m.profileId])).status)
+      .toBe('rejeitado')
+    // payment desconhecido: nada acontece
+    await b.db.query(`select estornar_pedido_loja_por_pagamento('nao_existe')`)
+  })
+
+  it('não pula de aguardando_pagamento para enviado', async () => {
+    const b = await novoBanco()
+    await b.agora(T0)
+    const { m, id } = await itemFixoAtivo(b)
+    const pedido = await reservar(b, await b.criarCliente(), id)
+    await b.comoUsuario(m.userId)
+    await expect(b.db.query(`select marcar_pedido_loja($1,'enviado',null)`, [pedido])).rejects.toThrow(
+      'Mudança de status inválida',
+    )
+  })
+})

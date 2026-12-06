@@ -458,3 +458,73 @@ end $$;
 revoke all on function public.liberar_pedido_loja(uuid) from public, anon, authenticated;
 revoke all on function public.processar_lojinha() from public, anon, authenticated;
 grant execute on function public.processar_lojinha() to service_role;
+
+-- ============================================================
+--  8) Pós-venda e estorno
+-- ============================================================
+
+-- Dona do item: pago -> enviado (rastreio opcional); pago|enviado -> entregue.
+create or replace function public.marcar_pedido_loja(p_pedido uuid, p_status text, p_rastreio text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype;
+begin
+  select * into v from public.loja_pedidos where id = p_pedido for update;
+  if not found or not public.eh_dono(v.profile_id) then raise exception 'Sem permissão'; end if;
+  if p_status = 'enviado' and v.status = 'pago' then
+    update public.loja_pedidos
+       set status = 'enviado', enviado_em = now(), rastreio = left(nullif(btrim(p_rastreio), ''), 60)
+     where id = v.id;
+  elsif p_status = 'entregue' and v.status in ('pago','enviado') then
+    update public.loja_pedidos set status = 'entregue', entregue_em = now() where id = v.id;
+  else
+    raise exception 'Mudança de status inválida';
+  end if;
+end $$;
+grant execute on function public.marcar_pedido_loja(uuid, text, text) to authenticated;
+
+-- Comprador: "Recebi" libera o dinheiro na hora.
+create or replace function public.confirmar_recebimento_loja(p_pedido uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype;
+begin
+  select * into v from public.loja_pedidos where id = p_pedido;
+  if not found or v.comprador_id is distinct from auth.uid() then raise exception 'Sem permissão'; end if;
+  if v.status not in ('enviado','entregue') then raise exception 'Mudança de status inválida'; end if;
+  perform public.liberar_pedido_loja(v.id);
+end $$;
+grant execute on function public.confirmar_recebimento_loja(uuid) to authenticated;
+
+-- Estorno (o admin estorna na Asaas e marca aqui; o webhook de refund faz o mesmo).
+-- Se o crédito já tinha sido liberado e sacado, vira 'rejeitado' do mesmo jeito:
+-- o saldo da modelo pode ficar negativo e o admin acerta com ela.
+create or replace function public.estornar_pedido_loja_interno(p_pedido uuid)
+returns void language plpgsql security definer set search_path = public as $$
+declare v public.loja_pedidos%rowtype;
+begin
+  select * into v from public.loja_pedidos where id = p_pedido for update;
+  if not found or v.status in ('estornado','cancelado','aguardando_pagamento') then return; end if;
+  update public.loja_pedidos set status = 'estornado', endereco = null where id = v.id;
+  if v.wallet_entry_id is not null then
+    update public.wallet_entries set status = 'rejeitado' where id = v.wallet_entry_id;
+  end if;
+end $$;
+
+create or replace function public.estornar_pedido_loja(p_pedido uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null or not public.has_role(auth.uid(), 'admin') then raise exception 'Sem permissão'; end if;
+  perform public.estornar_pedido_loja_interno(p_pedido);
+end $$;
+grant execute on function public.estornar_pedido_loja(uuid) to authenticated;
+
+create or replace function public.estornar_pedido_loja_por_pagamento(p_payment_id text)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_id uuid;
+begin
+  select id into v_id from public.loja_pedidos where asaas_payment_id = p_payment_id;
+  if v_id is not null then perform public.estornar_pedido_loja_interno(v_id); end if;
+end $$;
+
+revoke all on function public.estornar_pedido_loja_interno(uuid) from public, anon, authenticated;
+revoke all on function public.estornar_pedido_loja_por_pagamento(text) from public, anon, authenticated;
+grant execute on function public.estornar_pedido_loja_por_pagamento(text) to service_role;
