@@ -198,7 +198,7 @@ function Home() {
           Studio Diamond
         </div>
         <h1 className="mt-3 font-display text-[2rem] leading-[1.1] sm:text-5xl 2xl:text-6xl">
-          As melhores acompanhantes <em className="text-gold-300 sm:block">do Brasil</em>
+          As melhores modelos <em className="text-gold-300 sm:block">do Brasil</em>
         </h1>
         <p className="mt-3 font-display text-xl italic text-gold-300 sm:text-2xl">
           <span className="sr-only">Discrição, elegância e desejo.</span>
