@@ -173,8 +173,17 @@ export const GRUPOS_CARAC: Array<{ grupo: GrupoCaracteristica; titulo: string }>
   { grupo: 'idioma', titulo: 'Idiomas' },
 ]
 
-/** Tags que nunca aparecem no site (nem no perfil público, nem no formulário, nem nos filtros). */
-export const SLUGS_OCULTOS = new Set(['mininha', 'fantasia-colegial'])
+/** Tags que nunca aparecem no site (nem no perfil público, nem no formulário, nem nos filtros):
+ *  as de código juvenil e as de encontro presencial (o site só vende conteúdo). */
+export const SLUGS_OCULTOS = new Set([
+  'mininha',
+  'fantasia-colegial',
+  'acompanhante-viagem',
+  'despedida-solteiro',
+  'jantar',
+  'namoradinha',
+  'beijo-na-boca',
+])
 
 export type ElogioStatus = 'pending' | 'approved' | 'rejected'
 

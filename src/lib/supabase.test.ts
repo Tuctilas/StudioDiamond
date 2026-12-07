@@ -11,4 +11,10 @@ describe('catálogo de características', () => {
     expect(SLUGS_OCULTOS.has('mininha')).toBe(true)
     expect(SLUGS_OCULTOS.has('fantasia-colegial')).toBe(true)
   })
+
+  it('oculta as tags de encontro presencial', () => {
+    for (const slug of ['acompanhante-viagem', 'despedida-solteiro', 'jantar', 'namoradinha', 'beijo-na-boca']) {
+      expect(SLUGS_OCULTOS.has(slug)).toBe(true)
+    }
+  })
 })
