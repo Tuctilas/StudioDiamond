@@ -277,7 +277,7 @@ Crie `src/routes/acompanhantes.index.tsx` com `createFileRoute('/acompanhantes/'
 - Produces: `FiltrosListagem` sem `cidade`, `precoMin`, `precoMax`.
 
 - [ ] **Step 1: Teste que falha** em `ProfileCard.test.tsx` (manter o padrão de render já usado no arquivo):
-  - com `vip_ativo: true, vip_preco: 90` aparece texto que casa `/VIP R\$\s?90,00\/mês/`;
+  - com `vip_ativo: true, vip_preco: 90` aparece exatamente o texto que `rotuloVip(true, 90)` devolve (hoje `VIP R$ 90/mês`, no formato de `fmtBRL`);
   - com `cidade: 'sao-paulo', bairro: 'Jardins', preco_hora: 600, disponivel_ate: <amanhã>` **não** aparecem "Jardins", "São Paulo", "600" nem "Disponível agora";
   - com `ia: true, verificado: true` **não** aparece o selo de verificado (`aria-label="Perfil verificado"`) e não aparece nenhum selo de IA (a vitrine não tem selo de IA).
   Apague casos antigos que esperavam bairro/cidade/preço/disponível.
