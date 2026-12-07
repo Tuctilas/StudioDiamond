@@ -25,6 +25,7 @@ function Moderacao() {
   const [criando, setCriando] = useState(false)
   const [nomeNova, setNomeNova] = useState('')
   const [iaNova, setIaNova] = useState(true)
+  const [planoNova, setPlanoNova] = useState<PlanoSlug>('ouro')
   const [msgNova, setMsgNova] = useState('')
   const [salvandoNova, setSalvandoNova] = useState(false)
 
@@ -68,9 +69,10 @@ function Moderacao() {
     await supabase.from('profiles').update({ destaque: !p.destaque }).eq('id', p.id)
     setLista((l) => l.map((x) => (x.id === p.id ? { ...x, destaque: !x.destaque } : x)))
   }
+  // Plano liberado pelo admin, sem pagamento: não expira.
   async function definirPlano(p: Profile, plano: PlanoSlug | null) {
-    await supabase.from('profiles').update({ plano }).eq('id', p.id)
-    setLista((l) => l.map((x) => (x.id === p.id ? { ...x, plano } : x)))
+    await supabase.from('profiles').update({ plano, plano_expira: null }).eq('id', p.id)
+    setLista((l) => l.map((x) => (x.id === p.id ? { ...x, plano, plano_expira: null } : x)))
   }
   async function alternarVerificado(p: Profile) {
     await supabase.from('profiles').update({ verificado: !p.verificado }).eq('id', p.id)
@@ -98,7 +100,8 @@ function Moderacao() {
         nome_exibicao: nome,
         slug: `${base}-${crypto.randomUUID().slice(0, 4)}`,
         status: 'active',
-        plano: 'ouro',
+        plano: planoNova,
+        plano_expira: null,
         termos_aceitos_em: new Date().toISOString(),
         ...(iaNova ? { ia: true, verificado: false } : {}),
       })
@@ -151,6 +154,21 @@ function Moderacao() {
               className="accent-gold-500"
             />
             É modelo de IA
+          </label>
+          <label className="flex items-center gap-2 text-ink">
+            Plano
+            <select
+              value={planoNova}
+              onChange={(e) => setPlanoNova(e.target.value as PlanoSlug)}
+              className="rounded-lg border border-gold-500/50 bg-noir-800 px-2 py-1.5 text-gold-300"
+              title="Liberado pelo Studio, sem pagamento"
+            >
+              {PLANOS.map((pl) => (
+                <option key={pl.slug} value={pl.slug}>
+                  {pl.nome}
+                </option>
+              ))}
+            </select>
           </label>
           <button
             type="submit"
