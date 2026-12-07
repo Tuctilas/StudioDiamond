@@ -1,14 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { BadgeCheck } from 'lucide-react'
 
-import { cidadePorSlug } from '#/lib/cidades'
-import { estaDisponivel } from '#/lib/perfil-ui'
+import { rotuloVip } from '#/lib/modelo-gerenciada'
 import { PLANO_SELO, planoPorSlug } from '#/lib/planos'
-import { fmtBRL } from '#/lib/supabase'
 import type { ProfileComCapa } from '#/lib/queries'
 
 export function ProfileCard({ p }: { p: ProfileComCapa }) {
-  const cidade = p.cidade ? cidadePorSlug(p.cidade) : undefined
+  const rotulo = rotuloVip(p.vip_ativo, p.vip_preco)
   const plano = planoPorSlug(p.plano)
   return (
     <Link
@@ -40,12 +38,6 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
             [ foto ]
           </div>
         )}
-        {estaDisponivel(p.disponivel_ate, new Date()) && (
-          <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-noir-950/75 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 shadow backdrop-blur-sm">
-            <span className="ponto-vivo" aria-hidden="true" />
-            Disponível agora
-          </span>
-        )}
         {plano ? (
           <span
             className={`absolute right-3 top-3 rounded-full bg-gradient-to-r px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider shadow ${PLANO_SELO[plano.slug]}`}
@@ -62,19 +54,15 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-noir-950 via-noir-950/70 to-transparent p-3 pt-14 sm:p-4">
           <div className="flex min-w-0 items-center gap-1.5">
             <span className="truncate font-display text-lg text-gold-300 sm:text-xl">{p.nome_exibicao}</span>
-            {p.verificado && (
+            {p.verificado && !p.ia && (
               <BadgeCheck className="h-4 w-4 shrink-0 text-gold-400" aria-label="Perfil verificado" />
             )}
           </div>
-          <div className="mt-0.5 flex items-end justify-between gap-2 text-xs text-ink/70">
-            <span className="min-w-0 truncate">
-              {p.bairro ? `${p.bairro} · ` : cidade ? `${cidade.nome} · ` : ''}
-              {cidade?.estado ?? ''}
-            </span>
-            {p.preco_hora != null && (
-              <span className="shrink-0 font-semibold text-gold-300">{fmtBRL(p.preco_hora)}</span>
-            )}
-          </div>
+          {rotulo && (
+            <div className="mt-0.5 text-xs">
+              <span className="font-semibold text-gold-300">{rotulo}</span>
+            </div>
+          )}
         </div>
       </div>
     </Link>

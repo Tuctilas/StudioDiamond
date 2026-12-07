@@ -3,19 +3,14 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 
 import { FolhaFiltros } from '#/components/FolhaFiltros'
-import { CardAnuncie } from '#/components/CardAnuncie'
 import { Novidades } from '#/components/Novidades'
 import { ProfileCard } from '#/components/ProfileCard'
-import { mostrarCardAnuncie } from '#/lib/perfil-ui'
-import { CIDADES } from '#/lib/cidades'
 import { getCategories, getFetiches, getNovidades, getProfiles } from '#/lib/queries'
 
 interface BuscaParams {
-  cidade?: string[]
   categoria?: string[]
   fetiche?: string[]
   idade?: number
-  preco?: string
 }
 
 const IDADES = [
@@ -23,15 +18,8 @@ const IDADES = [
   { v: 35, nome: 'Até 35 anos' },
   { v: 45, nome: 'Até 45 anos' },
 ]
-const PRECOS: Array<{ key: string; nome: string; min?: number; max?: number }> = [
-  { key: 'ate-300', nome: 'Até R$ 300', max: 300 },
-  { key: 'ate-500', nome: 'Até R$ 500', max: 500 },
-  { key: 'ate-1000', nome: 'Até R$ 1.000', max: 1000 },
-  { key: 'acima-2500', nome: 'Acima de R$ 2.500', min: 2500 },
-  { key: 'acima-4000', nome: 'Acima de R$ 4.000', min: 4000 },
-]
 
-/** Aceita ?cidade=a&cidade=b ou ?cidade=a e devolve sempre um array (ou undefined). */
+/** Aceita ?categoria=a&categoria=b ou ?categoria=a e devolve sempre um array (ou undefined). */
 function arr(v: unknown): string[] | undefined {
   if (Array.isArray(v)) {
     const out = v.filter((x): x is string => typeof x === 'string' && x.length > 0)
@@ -43,23 +31,17 @@ function arr(v: unknown): string[] | undefined {
 
 export const Route = createFileRoute('/')({
   validateSearch: (s: Record<string, unknown>): BuscaParams => ({
-    cidade: arr(s.cidade),
     categoria: arr(s.categoria),
     fetiche: arr(s.fetiche),
     idade: s.idade ? Number(s.idade) : undefined,
-    preco: typeof s.preco === 'string' ? s.preco : undefined,
   }),
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
-    const faixa = PRECOS.find((p) => p.key === deps.preco)
     const [perfis, categorias, fetiches, novidades] = await Promise.all([
       getProfiles({
-        cidade: deps.cidade,
         categoria: deps.categoria,
         fetiche: deps.fetiche,
         idadeMax: deps.idade,
-        precoMin: faixa?.min,
-        precoMax: faixa?.max,
       }),
       getCategories(),
       getFetiches(),
@@ -73,7 +55,7 @@ export const Route = createFileRoute('/')({
       {
         name: 'description',
         content:
-          'As acompanhantes mais desejadas do Brasil em um só lugar. Perfis verificados, fotos reais e contato direto pelo WhatsApp. Filtre por cidade, categoria e valor.',
+          'As modelos mais desejadas do Brasil em um só lugar: conteúdo exclusivo, VIP, presentes e lojinha.',
       },
     ],
   }),
@@ -90,7 +72,7 @@ function Home() {
     navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true })
   }
 
-  function toggleMulti(key: 'cidade' | 'categoria' | 'fetiche', value: string) {
+  function toggleMulti(key: 'categoria' | 'fetiche', value: string) {
     const cur = search[key] ?? []
     const next = cur.includes(value) ? cur.filter((x) => x !== value) : [...cur, value]
     setFiltro({ [key]: next.length ? next : undefined })
@@ -105,11 +87,9 @@ function Home() {
   const feticheNome = (slug: string) => fetiches.find((f) => f.slug === slug)?.nome
 
   const ativos =
-    (search.cidade?.length ?? 0) +
     (search.categoria?.length ?? 0) +
     (search.fetiche?.length ?? 0) +
-    (search.idade ? 1 : 0) +
-    (search.preco ? 1 : 0)
+    (search.idade ? 1 : 0)
 
   const filtros = (
     <div className="space-y-3">
@@ -173,20 +153,6 @@ function Home() {
           ))}
         </Pills>
       </Bloco>
-
-      <Bloco titulo="Valor" resumo={PRECOS.find((p) => p.key === search.preco)?.nome}>
-        <Pills>
-          {PRECOS.map((p) => (
-            <Pill
-              key={p.key}
-              on={search.preco === p.key}
-              onClick={() => setFiltro({ preco: search.preco === p.key ? undefined : p.key })}
-            >
-              {p.nome}
-            </Pill>
-          ))}
-        </Pills>
-      </Bloco>
     </div>
   )
 
@@ -209,36 +175,12 @@ function Home() {
           </span>
         </p>
         <p className="mx-auto mt-2 max-w-md text-[15px] text-ink/70 2xl:max-w-lg 2xl:text-base">
-          Perfis verificados, com discrição e elegância. Escolha a cidade e use os filtros.
+          Conteúdo exclusivo das modelos do Studio. Assine o VIP, envie presentes e garimpe a lojinha.
         </p>
       </section>
 
       {/* NOVAS NO STUDIO — só na vitrine sem filtro */}
       {ativos === 0 && <Novidades perfis={novidades} />}
-
-      {/* CIDADE — filtro principal no topo */}
-      <section aria-label="Escolha a cidade" className="mt-7">
-        <h2 className="sr-only">Escolha a cidade</h2>
-        <div className="sem-barra -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
-          {CIDADES.map((c) => {
-            const on = search.cidade?.includes(c.slug) ?? false
-            return (
-              <button
-                key={c.slug}
-                type="button"
-                onClick={() => toggleMulti('cidade', c.slug)}
-                className={`min-h-[42px] flex-none snap-start rounded-full border px-4 text-sm transition ${
-                  on
-                    ? 'border-gold-500 bg-black/70 text-gold-300'
-                    : 'vidro text-ink/75 hover:border-gold-500/60 hover:text-ink'
-                }`}
-              >
-                {c.nome} · {c.estado}
-              </button>
-            )
-          })}
-        </div>
-      </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[270px_1fr] 2xl:grid-cols-[300px_1fr] 2xl:gap-8">
         {/* FILTROS — barra lateral no PC */}
@@ -269,7 +211,6 @@ function Home() {
               {perfis.map((p) => (
                 <ProfileCard key={p.id} p={p} />
               ))}
-              {mostrarCardAnuncie(perfis.length) && <CardAnuncie />}
             </div>
           ) : (
             <div className="vidro rounded-2xl py-16 text-center text-sm text-muted">

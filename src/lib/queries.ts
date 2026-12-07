@@ -55,12 +55,9 @@ export async function getNovidades(limite = 12): Promise<ProfileComCapa[]> {
 }
 
 export interface FiltrosListagem {
-  cidade?: string[]
   categoria?: string[]
   fetiche?: string[]
   idadeMax?: number
-  precoMin?: number
-  precoMax?: number
 }
 
 export async function getProfiles(f: FiltrosListagem = {}): Promise<ProfileComCapa[]> {
@@ -76,12 +73,9 @@ export async function getProfiles(f: FiltrosListagem = {}): Promise<ProfileComCa
     .order('created_at', { ascending: false })
     .limit(60)
   // Dentro de cada filtro a seleção é OR (qualquer uma das opções marcadas).
-  if (f.cidade?.length) q = q.in('cidade', f.cidade)
   if (f.categoria?.length) q = q.in('profile_categories.categories.slug', f.categoria)
   if (f.fetiche?.length) q = q.in('profile_fetiches.fetiches.slug', f.fetiche)
   if (f.idadeMax) q = q.lte('idade', f.idadeMax)
-  if (f.precoMin) q = q.gte('preco_hora', f.precoMin)
-  if (f.precoMax) q = q.lte('preco_hora', f.precoMax)
   const { data } = await q
   return comCapa(data ?? [])
 }
