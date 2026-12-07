@@ -19,7 +19,7 @@ vi.mock('#/lib/useAuth', () => ({
   }),
 }))
 
-import { MenuInferior } from './Layout'
+import { Header, MenuInferior } from './Layout'
 
 async function renderMenu() {
   const rootRoute = createRootRoute({ component: () => <MenuInferior /> })
@@ -35,12 +35,13 @@ async function renderMenu() {
 afterEach(() => cleanup())
 
 describe('MenuInferior', () => {
-  it('mostra Início, Anunciar e Conta (deslogado leva ao login), só no celular', async () => {
+  it('mostra Início e Conta (deslogado leva ao login), sem Anunciar, só no celular', async () => {
     auth.logado = false
     const nav = await renderMenu()
     expect(nav.className).toContain('md:hidden')
     expect(screen.getByRole('link', { name: /Início/ }).getAttribute('href')).toBe('/')
-    expect(screen.getByRole('link', { name: /Anunciar/ }).getAttribute('href')).toBe('/anuncie')
+    expect(screen.queryByRole('link', { name: /Anunciar/ })).toBeNull()
+    expect(nav.querySelectorAll('a')).toHaveLength(2)
     expect(screen.getByRole('link', { name: /Conta/ }).getAttribute('href')).toBe('/auth')
   })
 
@@ -48,5 +49,20 @@ describe('MenuInferior', () => {
     auth.logado = true
     await renderMenu()
     expect(screen.getByRole('link', { name: /Conta/ }).getAttribute('href')).toBe('/painel')
+  })
+})
+
+describe('Header', () => {
+  it('não tem o botão Anunciar', async () => {
+    auth.logado = false
+    const rootRoute = createRootRoute({ component: () => <Header /> })
+    const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/' })
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([indexRoute]),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    })
+    render(<RouterProvider router={router} />)
+    await screen.findByRole('banner')
+    expect(screen.queryByRole('link', { name: /Anunciar/ })).toBeNull()
   })
 })

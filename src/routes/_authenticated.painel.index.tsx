@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
-import { estaDisponivel } from '#/lib/perfil-ui'
-import { planoPorSlug } from '#/lib/planos'
 import { supabase } from '#/lib/supabase'
 import type { Profile } from '#/lib/supabase'
 import { useAuth } from '#/lib/useAuth'
@@ -34,27 +32,6 @@ function Dashboard() {
         setCarregando(false)
       })
   }, [user])
-
-  const [erroDisp, setErroDisp] = useState('')
-
-  /** Liga "Disponível agora" por 4 horas, ou desliga. */
-  async function alternarDisponivel() {
-    if (!perfil) return
-    setErroDisp('')
-    const ligado = estaDisponivel(perfil.disponivel_ate, new Date())
-    const ate = ligado ? null : new Date(Date.now() + 4 * 3600_000).toISOString()
-    const { data, error } = await supabase
-      .from('profiles')
-      .update({ disponivel_ate: ate })
-      .eq('id', perfil.id)
-      .select()
-      .maybeSingle()
-    if (error) {
-      setErroDisp('Não foi possível atualizar agora. Tente de novo em instantes.')
-      return
-    }
-    if (data) setPerfil(data)
-  }
 
   async function alternarPausa() {
     if (!perfil) return
@@ -129,10 +106,10 @@ function Dashboard() {
             Minhas assinaturas
           </Link>
           <Link
-            to="/acompanhantes"
+            to="/"
             className="inline-block rounded-xl border border-gold-500/40 px-6 py-3 font-semibold text-gold-400 transition hover:bg-gold-500/10"
           >
-            Explorar acompanhantes
+            Explorar modelos
           </Link>
         </div>
       </div>
@@ -158,24 +135,12 @@ function Dashboard() {
   }
 
   const st = STATUS_LABEL[perfil.status] ?? STATUS_LABEL.pending
-  const plano = planoPorSlug(perfil.plano)
 
   return (
     <div>
       <h1 className="font-display text-3xl">Olá, {perfil.nome_exibicao}</h1>
       <div className={`mt-2 text-sm font-semibold ${st.cor}`}>{st.txt}</div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-noir-900 px-5 py-3 text-sm">
-        <span className="text-muted">Plano de vitrine:</span>
-        {plano ? (
-          <span className="font-display text-gold-300">{plano.nome}</span>
-        ) : (
-          <span className="text-muted">Nenhum ativo</span>
-        )}
-        <Link to="/painel/plano" className="ml-auto text-gold-400 underline">
-          {plano ? 'Trocar plano' : 'Contratar um plano →'}
-        </Link>
-      </div>
       {perfil.status === 'pending' && (
         <p className="mt-1 text-xs text-muted">
           A moderação confere seu documento e aprova o anúncio. Você será
@@ -197,14 +162,6 @@ function Dashboard() {
           </span>
         )}
       </div>
-
-      {perfil.status === 'active' && (
-        <DisponivelAgora
-          ate={perfil.disponivel_ate}
-          onAlternar={alternarDisponivel}
-          erro={erroDisp}
-        />
-      )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         <Link
@@ -248,53 +205,6 @@ function Dashboard() {
           Ver meu anúncio público →
         </Link>
       )}
-    </div>
-  )
-}
-
-/** Botão "Estou disponível agora": acende o selo verde no card por 4 horas. */
-function DisponivelAgora({
-  ate,
-  onAlternar,
-  erro,
-}: {
-  ate: string | null | undefined
-  onAlternar: () => void
-  erro: string
-}) {
-  const ligado = estaDisponivel(ate, new Date())
-  const hora = ate
-    ? new Date(ate).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-    : ''
-  return (
-    <div
-      className={`mt-6 flex flex-wrap items-center gap-4 rounded-2xl border p-5 ${
-        ligado ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-line bg-noir-900'
-      }`}
-    >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2 font-display text-lg">
-          {ligado && <span className="ponto-vivo" aria-hidden="true" />}
-          {ligado ? 'Você está disponível agora' : 'Disponível agora'}
-        </div>
-        <p className="mt-1 text-xs text-muted">
-          {ligado
-            ? `O selo verde aparece no seu card até as ${hora}.`
-            : 'Acende um selo verde no seu card por 4 horas. Quem está disponível chama mais atenção.'}
-        </p>
-        {erro && <p className="mt-2 text-xs text-red-400">{erro}</p>}
-      </div>
-      <button
-        type="button"
-        onClick={onAlternar}
-        className={`min-h-[46px] rounded-xl px-5 text-sm font-semibold transition ${
-          ligado
-            ? 'border border-line text-ink/80 hover:border-red-400/60 hover:text-red-300'
-            : 'bg-gradient-to-r from-emerald-400 to-emerald-600 text-noir-950 hover:brightness-110'
-        }`}
-      >
-        {ligado ? 'Encerrar' : 'Estou disponível agora'}
-      </button>
     </div>
   )
 }

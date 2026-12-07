@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
-import { Home, Megaphone, Menu, User, X } from 'lucide-react'
+import { Home, Menu, User, X } from 'lucide-react'
 
 import { destinoConta } from '#/lib/perfil-ui'
 import { supabase } from '#/lib/supabase'
@@ -67,12 +67,6 @@ export function Header() {
               Entrar
             </Link>
           )}
-          <Link
-            to="/anuncie"
-            className="flex min-h-[40px] items-center rounded-full border border-gold-500/50 px-4 text-gold-300 transition hover:bg-gold-500/10"
-          >
-            Anunciar
-          </Link>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -124,8 +118,8 @@ export function Footer() {
     <footer className="mt-16 border-t border-line pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-10 text-sm text-muted md:pb-10">
       <div className="mx-auto flex max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between md:px-6 2xl:px-10">
         <div>
-          © {new Date().getFullYear()} Studio Diamond · Anúncios +18 · Todas
-          as anunciantes são maiores de 18 anos, com idade verificada.
+          © {new Date().getFullYear()} Studio Diamond · Conteúdo +18 · Todas
+          as modelos são maiores de 18 anos, com idade verificada.
         </div>
         <div className="flex gap-4">
           <Link to="/termos" className="flex min-h-[40px] items-center transition hover:text-ink">
@@ -140,7 +134,7 @@ export function Footer() {
   )
 }
 
-/** Menu fixo embaixo, só no celular: Início, Anunciar e Conta. */
+/** Menu fixo embaixo, só no celular: Início e Conta. */
 export function MenuInferior() {
   const { session } = useAuth()
   const item =
@@ -154,10 +148,6 @@ export function MenuInferior() {
       <Link to="/" activeOptions={{ exact: true }} activeProps={ativo} className={item}>
         <Home className="h-6 w-6" />
         <span>Início</span>
-      </Link>
-      <Link to="/anuncie" activeProps={ativo} className={item}>
-        <Megaphone className="h-6 w-6" />
-        <span>Anunciar</span>
       </Link>
       <Link to={destinoConta(!!session)} activeProps={ativo} className={item}>
         <User className="h-6 w-6" />

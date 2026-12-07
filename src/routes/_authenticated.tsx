@@ -109,13 +109,6 @@ function AuthGate() {
                     Carteira
                   </Link>
                   <Link
-                    to="/painel/plano"
-                    activeProps={{ className: 'border-gold-500 text-gold-300' }}
-                    className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
-                  >
-                    Plano
-                  </Link>
-                  <Link
                     to="/painel/assinantes"
                     activeProps={{ className: 'border-gold-500 text-gold-300' }}
                     className="inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink"
