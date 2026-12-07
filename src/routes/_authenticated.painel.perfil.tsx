@@ -1,23 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
+import { slugify } from '#/lib/slug'
 import { supabase } from '#/lib/supabase'
 import type { Caracteristica, Category, Fetiche } from '#/lib/supabase'
 import { GRUPOS_CARAC } from '#/lib/supabase'
 import { useAuth } from '#/lib/useAuth'
+import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
 export const Route = createFileRoute('/_authenticated/painel/perfil')({
+  validateSearch: validarBuscaModelo,
   component: EditarPerfil,
 })
-
-function slugify(s: string): string {
-  return s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/(^-|-$)/g, '')
-}
 
 // Opções fixas para os selects do perfil físico
 const OPCOES = {
@@ -55,6 +49,8 @@ const VAZIO = {
 
 function EditarPerfil() {
   const { user, isAdmin } = useAuth()
+  // Admin com ?modelo=<id> edita a modelo dele; os demais, o próprio perfil.
+  const { modeloId, filtro } = usePerfilDoPainel()
   const [ia, setIa] = useState(false)
   const [perfilId, setPerfilId] = useState<string | null>(null)
   const [form, setForm] = useState({ ...VAZIO })
@@ -86,16 +82,29 @@ function EditarPerfil() {
   }, [])
 
   useEffect(() => {
-    if (!user) return
+    if (!filtro) return
+    // Trocar de perfil (outra modelo, ou a própria conta) começa do zero:
+    // nada do perfil anterior pode vazar para o próximo salvamento.
+    setPerfilId(null)
+    setForm({ ...VAZIO })
+    setIa(false)
+    setTermosEm(null)
+    setVerificado(false)
+    setAceites({ maioridade: false, direitos: false, termos: false, imagem: false })
+    setMinhasCats(new Set())
+    setMeusFets(new Set())
+    setMinhasCaracs(new Set())
+    setMsg('')
+    let ativo = true
     supabase
       .from('profiles')
       .select(
         '*, profile_categories(category_id), profile_fetiches(fetiche_id), profile_caracteristicas(caracteristica_id)',
       )
-      .eq('user_id', user.id)
+      .eq(filtro.coluna, filtro.valor)
       .maybeSingle()
       .then(({ data }) => {
-        if (!data) return
+        if (!ativo || !data) return
         setPerfilId(data.id)
         const txt = (v: any) => (v != null ? String(v) : '')
         setForm({
@@ -125,7 +134,8 @@ function EditarPerfil() {
         setIa(Boolean(data.ia))
         setTermosEm(data.termos_aceitos_em ?? null)
         setVerificado(Boolean(data.verificado))
-        if (data.termos_aceitos_em) {
+        // Modelo do admin: ele responde por ela, então os aceites já vêm marcados.
+        if (data.termos_aceitos_em || modeloId) {
           setAceites({ maioridade: true, direitos: true, termos: true, imagem: true })
         }
         setMinhasCats(new Set((data.profile_categories ?? []).map((pc: any) => pc.category_id)))
@@ -140,7 +150,7 @@ function EditarPerfil() {
           .eq('profile_id', data.id)
           .maybeSingle()
           .then(({ data: priv }) => {
-            if (priv)
+            if (ativo && priv)
               setForm((f) => ({
                 ...f,
                 documento_url: priv.documento_url ?? '',
@@ -148,7 +158,11 @@ function EditarPerfil() {
               }))
           })
       })
-  }, [user])
+    return () => {
+      ativo = false
+    }
+    // modeloId acompanha o filtro (o filtro já muda quando a modelo muda).
+  },[filtro?.coluna, filtro?.valor])
 
   // características agrupadas por grupo (na ordem de GRUPOS_CARAC)
   const caracsPorGrupo = useMemo(() => {
@@ -193,6 +207,10 @@ function EditarPerfil() {
     e.preventDefault()
     if (!user) return
     setMsg('')
+    if (modeloId && !perfilId) {
+      setMsg('Modelo não encontrada. Volte à Moderação e abra de novo.')
+      return
+    }
     if (!form.nome_exibicao.trim()) {
       setMsg('Informe o nome de exibição.')
       return
@@ -212,7 +230,8 @@ function EditarPerfil() {
     const slug = form.slug.trim() ? slugify(form.slug) : slugify(form.nome_exibicao)
     const t = (v: string) => v.trim() || null
     const payload = {
-      user_id: user.id,
+      // Modelo do admin já existe e não tem conta: nunca mandar user_id.
+      ...(modeloId ? {} : { user_id: user.id }),
       nome_exibicao: form.nome_exibicao.trim(),
       slug,
       idade,
@@ -243,21 +262,28 @@ function EditarPerfil() {
       if (error) throw error
       setPerfilId(data.id)
       // Documentos de verificação vão para profile_private (fora da leitura pública).
-      await supabase.from('profile_private').upsert(
-        {
-          profile_id: data.id,
-          documento_url: form.documento_url || null,
-          video_verificacao_url: form.video_verificacao_url || null,
-        },
-        { onConflict: 'profile_id' },
-      )
+      // A modelo do admin não tem essa seção.
+      if (!modeloId) {
+        await supabase.from('profile_private').upsert(
+          {
+            profile_id: data.id,
+            documento_url: form.documento_url || null,
+            video_verificacao_url: form.video_verificacao_url || null,
+          },
+          { onConflict: 'profile_id' },
+        )
+      }
       setTermosEm(data.termos_aceitos_em ?? termos_aceitos_em)
       setForm((f) => ({ ...f, slug: data.slug }))
       // regrava os conjuntos N:N
       await regravar('profile_categories', 'category_id', data.id, minhasCats)
       await regravar('profile_fetiches', 'fetiche_id', data.id, meusFets)
       await regravar('profile_caracteristicas', 'caracteristica_id', data.id, minhasCaracs)
-      setMsg('✅ Perfil salvo! Ele entra no ar após a aprovação da moderação.')
+      setMsg(
+        modeloId
+          ? '✅ Perfil da modelo salvo.'
+          : '✅ Perfil salvo! Ele entra no ar após a aprovação da moderação.',
+      )
     } catch (err: any) {
       setMsg(
         err?.code === '23505'
@@ -282,9 +308,11 @@ function EditarPerfil() {
 
   return (
     <form onSubmit={salvar} className="max-w-3xl">
-      <h1 className="font-display text-3xl">Meu perfil</h1>
+      <h1 className="font-display text-3xl">{modeloId ? 'Perfil da modelo' : 'Meu perfil'}</h1>
       <p className="mt-1 text-sm text-muted">
-        Tudo que você salvar aqui aparece no seu anúncio público.
+        {modeloId
+          ? 'Tudo que você salvar aqui aparece no perfil público dela.'
+          : 'Tudo que você salvar aqui aparece no seu anúncio público.'}
       </p>
 
       <div className="mt-8 space-y-8">
@@ -430,11 +458,13 @@ function EditarPerfil() {
         </Secao>
 
         {/* ───────── VERIFICAÇÃO E TERMOS ───────── */}
-        <Secao titulo="Verificação e Termos">
-          <p className="text-xs text-muted">
-            Para sua segurança e a do site, confirmamos identidade e maioridade antes de publicar.
-            Documento e vídeo ficam em <b className="text-ink">área restrita</b> — só a moderação vê.
-          </p>
+        <Secao titulo={modeloId ? 'Termos' : 'Verificação e Termos'}>
+          {!modeloId && (
+            <p className="text-xs text-muted">
+              Para sua segurança e a do site, confirmamos identidade e maioridade antes de publicar.
+              Documento e vídeo ficam em <b className="text-ink">área restrita</b> — só a moderação vê.
+            </p>
+          )}
 
           {verificado && (
             <p className="text-sm text-emerald-400">✓ Conta verificada pela moderação.</p>
@@ -445,6 +475,8 @@ function EditarPerfil() {
             </p>
           )}
 
+          {/* Documentos de verificação: só para quem tem conta (a modelo do admin não envia). */}
+          {!modeloId && (
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Documento com foto (RG/CNH)">
               <label className="block cursor-pointer rounded-xl border border-gold-500/40 px-4 py-3 text-center text-sm text-gold-400 transition hover:bg-gold-500/10">
@@ -469,6 +501,7 @@ function EditarPerfil() {
               </label>
             </Campo>
           </div>
+          )}
           {upMsg && <p className="text-xs text-gold-400">{upMsg}</p>}
 
           <div className="space-y-2">
