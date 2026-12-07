@@ -148,7 +148,7 @@ function PedidoCliente({ p, agora, onMudou }: { p: PedidoLoja; agora: Date; onMu
             {p.modelo && (
               <>
                 {' · '}
-                <Link to="/acompanhantes/$slug" params={{ slug: p.modelo.slug }} className="underline">
+                <Link to="/modelos/$slug" params={{ slug: p.modelo.slug }} className="underline">
                   {p.modelo.nome_exibicao}
                 </Link>
               </>

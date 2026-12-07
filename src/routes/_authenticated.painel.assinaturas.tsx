@@ -96,7 +96,7 @@ function MinhasAssinaturas() {
                 <div className="flex shrink-0 flex-col items-end gap-1">
                   {m ? (
                     <Link
-                      to="/acompanhantes/$slug"
+                      to="/modelos/$slug"
                       params={{ slug: m.slug }}
                       className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
                         a.ativa

@@ -1,7 +1,6 @@
 import '@tanstack/react-start'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { CIDADES } from '#/lib/cidades'
 import { getActiveSlugs } from '#/lib/queries'
 
 export const Route = createFileRoute('/sitemap.xml')({
@@ -12,9 +11,7 @@ export const Route = createFileRoute('/sitemap.xml')({
         const slugs = await getActiveSlugs().catch(() => [] as string[])
         const urls = [
           `${origin}/`,
-          `${origin}/acompanhantes`,
-          ...CIDADES.map((c) => `${origin}/cidade/${c.slug}`),
-          ...slugs.map((s) => `${origin}/acompanhantes/${s}`),
+          ...slugs.map((s) => `${origin}/modelos/${s}`),
         ]
         const xml =
           `<?xml version="1.0" encoding="UTF-8"?>\n` +

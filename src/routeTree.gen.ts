@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ModelosRouteImport } from './routes/modelos'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AnuncieRouteImport } from './routes/anuncie'
-import { Route as AcompanhantesRouteImport } from './routes/acompanhantes'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ModelosIndexRouteImport } from './routes/modelos.index'
 import { Route as AcompanhantesIndexRouteImport } from './routes/acompanhantes.index'
+import { Route as ModelosSlugRouteImport } from './routes/modelos.$slug'
 import { Route as CidadeCidadeRouteImport } from './routes/cidade.$cidade'
 import { Route as AcompanhantesSlugRouteImport } from './routes/acompanhantes.$slug'
 import { Route as AuthenticatedPainelIndexRouteImport } from './routes/_authenticated.painel.index'
@@ -51,6 +53,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelosRoute = ModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -59,11 +66,6 @@ const AuthRoute = AuthRouteImport.update({
 const AnuncieRoute = AnuncieRouteImport.update({
   id: '/anuncie',
   path: '/anuncie',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcompanhantesRoute = AcompanhantesRouteImport.update({
-  id: '/acompanhantes',
-  path: '/acompanhantes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
@@ -75,10 +77,20 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AcompanhantesIndexRoute = AcompanhantesIndexRouteImport.update({
+const ModelosIndexRoute = ModelosIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AcompanhantesRoute,
+  getParentRoute: () => ModelosRoute,
+} as any)
+const AcompanhantesIndexRoute = AcompanhantesIndexRouteImport.update({
+  id: '/acompanhantes/',
+  path: '/acompanhantes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModelosSlugRoute = ModelosSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => ModelosRoute,
 } as any)
 const CidadeCidadeRoute = CidadeCidadeRouteImport.update({
   id: '/cidade/$cidade',
@@ -86,9 +98,9 @@ const CidadeCidadeRoute = CidadeCidadeRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcompanhantesSlugRoute = AcompanhantesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => AcompanhantesRoute,
+  id: '/acompanhantes/$slug',
+  path: '/acompanhantes/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPainelIndexRoute =
   AuthenticatedPainelIndexRouteImport.update({
@@ -182,15 +194,17 @@ const AuthenticatedPainelAdminRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/acompanhantes': typeof AcompanhantesRouteWithChildren
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
+  '/modelos': typeof ModelosRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/acompanhantes/$slug': typeof AcompanhantesSlugRoute
   '/cidade/$cidade': typeof CidadeCidadeRoute
+  '/modelos/$slug': typeof ModelosSlugRoute
   '/acompanhantes/': typeof AcompanhantesIndexRoute
+  '/modelos/': typeof ModelosIndexRoute
   '/painel/admin': typeof AuthenticatedPainelAdminRoute
   '/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
@@ -216,7 +230,9 @@ export interface FileRoutesByTo {
   '/termos': typeof TermosRoute
   '/acompanhantes/$slug': typeof AcompanhantesSlugRoute
   '/cidade/$cidade': typeof CidadeCidadeRoute
+  '/modelos/$slug': typeof ModelosSlugRoute
   '/acompanhantes': typeof AcompanhantesIndexRoute
+  '/modelos': typeof ModelosIndexRoute
   '/painel/admin': typeof AuthenticatedPainelAdminRoute
   '/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
@@ -237,15 +253,17 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/acompanhantes': typeof AcompanhantesRouteWithChildren
   '/anuncie': typeof AnuncieRoute
   '/auth': typeof AuthRoute
+  '/modelos': typeof ModelosRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/termos': typeof TermosRoute
   '/acompanhantes/$slug': typeof AcompanhantesSlugRoute
   '/cidade/$cidade': typeof CidadeCidadeRoute
+  '/modelos/$slug': typeof ModelosSlugRoute
   '/acompanhantes/': typeof AcompanhantesIndexRoute
+  '/modelos/': typeof ModelosIndexRoute
   '/_authenticated/painel/admin': typeof AuthenticatedPainelAdminRoute
   '/_authenticated/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/_authenticated/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
@@ -266,15 +284,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/acompanhantes'
     | '/anuncie'
     | '/auth'
+    | '/modelos'
     | '/privacidade'
     | '/sitemap.xml'
     | '/termos'
     | '/acompanhantes/$slug'
     | '/cidade/$cidade'
+    | '/modelos/$slug'
     | '/acompanhantes/'
+    | '/modelos/'
     | '/painel/admin'
     | '/painel/assinantes'
     | '/painel/assinaturas'
@@ -300,7 +320,9 @@ export interface FileRouteTypes {
     | '/termos'
     | '/acompanhantes/$slug'
     | '/cidade/$cidade'
+    | '/modelos/$slug'
     | '/acompanhantes'
+    | '/modelos'
     | '/painel/admin'
     | '/painel/assinantes'
     | '/painel/assinaturas'
@@ -320,15 +342,17 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/acompanhantes'
     | '/anuncie'
     | '/auth'
+    | '/modelos'
     | '/privacidade'
     | '/sitemap.xml'
     | '/termos'
     | '/acompanhantes/$slug'
     | '/cidade/$cidade'
+    | '/modelos/$slug'
     | '/acompanhantes/'
+    | '/modelos/'
     | '/_authenticated/painel/admin'
     | '/_authenticated/painel/assinantes'
     | '/_authenticated/painel/assinaturas'
@@ -349,13 +373,15 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  AcompanhantesRoute: typeof AcompanhantesRouteWithChildren
   AnuncieRoute: typeof AnuncieRoute
   AuthRoute: typeof AuthRoute
+  ModelosRoute: typeof ModelosRouteWithChildren
   PrivacidadeRoute: typeof PrivacidadeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermosRoute: typeof TermosRoute
+  AcompanhantesSlugRoute: typeof AcompanhantesSlugRoute
   CidadeCidadeRoute: typeof CidadeCidadeRoute
+  AcompanhantesIndexRoute: typeof AcompanhantesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -381,6 +407,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modelos': {
+      id: '/modelos'
+      path: '/modelos'
+      fullPath: '/modelos'
+      preLoaderRoute: typeof ModelosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -393,13 +426,6 @@ declare module '@tanstack/react-router' {
       path: '/anuncie'
       fullPath: '/anuncie'
       preLoaderRoute: typeof AnuncieRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/acompanhantes': {
-      id: '/acompanhantes'
-      path: '/acompanhantes'
-      fullPath: '/acompanhantes'
-      preLoaderRoute: typeof AcompanhantesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -416,12 +442,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/modelos/': {
+      id: '/modelos/'
+      path: '/'
+      fullPath: '/modelos/'
+      preLoaderRoute: typeof ModelosIndexRouteImport
+      parentRoute: typeof ModelosRoute
+    }
     '/acompanhantes/': {
       id: '/acompanhantes/'
-      path: '/'
+      path: '/acompanhantes'
       fullPath: '/acompanhantes/'
       preLoaderRoute: typeof AcompanhantesIndexRouteImport
-      parentRoute: typeof AcompanhantesRoute
+      parentRoute: typeof rootRouteImport
+    }
+    '/modelos/$slug': {
+      id: '/modelos/$slug'
+      path: '/$slug'
+      fullPath: '/modelos/$slug'
+      preLoaderRoute: typeof ModelosSlugRouteImport
+      parentRoute: typeof ModelosRoute
     }
     '/cidade/$cidade': {
       id: '/cidade/$cidade'
@@ -432,10 +472,10 @@ declare module '@tanstack/react-router' {
     }
     '/acompanhantes/$slug': {
       id: '/acompanhantes/$slug'
-      path: '/$slug'
+      path: '/acompanhantes/$slug'
       fullPath: '/acompanhantes/$slug'
       preLoaderRoute: typeof AcompanhantesSlugRouteImport
-      parentRoute: typeof AcompanhantesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/painel/': {
       id: '/_authenticated/painel/'
@@ -585,30 +625,31 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
-interface AcompanhantesRouteChildren {
-  AcompanhantesSlugRoute: typeof AcompanhantesSlugRoute
-  AcompanhantesIndexRoute: typeof AcompanhantesIndexRoute
+interface ModelosRouteChildren {
+  ModelosSlugRoute: typeof ModelosSlugRoute
+  ModelosIndexRoute: typeof ModelosIndexRoute
 }
 
-const AcompanhantesRouteChildren: AcompanhantesRouteChildren = {
-  AcompanhantesSlugRoute: AcompanhantesSlugRoute,
-  AcompanhantesIndexRoute: AcompanhantesIndexRoute,
+const ModelosRouteChildren: ModelosRouteChildren = {
+  ModelosSlugRoute: ModelosSlugRoute,
+  ModelosIndexRoute: ModelosIndexRoute,
 }
 
-const AcompanhantesRouteWithChildren = AcompanhantesRoute._addFileChildren(
-  AcompanhantesRouteChildren,
-)
+const ModelosRouteWithChildren =
+  ModelosRoute._addFileChildren(ModelosRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  AcompanhantesRoute: AcompanhantesRouteWithChildren,
   AnuncieRoute: AnuncieRoute,
   AuthRoute: AuthRoute,
+  ModelosRoute: ModelosRouteWithChildren,
   PrivacidadeRoute: PrivacidadeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermosRoute: TermosRoute,
+  AcompanhantesSlugRoute: AcompanhantesSlugRoute,
   CidadeCidadeRoute: CidadeCidadeRoute,
+  AcompanhantesIndexRoute: AcompanhantesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

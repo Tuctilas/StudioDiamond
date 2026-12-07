@@ -106,7 +106,7 @@ function Presentes() {
                   <span className="text-ink">
                     {e.gifts?.emoji} {e.gifts?.nome} para{' '}
                     {e.profiles ? (
-                      <Link to="/acompanhantes/$slug" params={{ slug: e.profiles.slug }} className="text-gold-300 underline">
+                      <Link to="/modelos/$slug" params={{ slug: e.profiles.slug }} className="text-gold-300 underline">
                         {e.profiles.nome_exibicao}
                       </Link>
                     ) : (

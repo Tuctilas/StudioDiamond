@@ -33,7 +33,7 @@ describe('Novidades', () => {
     await renderizar([p('ana', 'Ana'), p('bia', 'Bia')])
     expect(await screen.findByText('Novas no Studio')).toBeTruthy()
     const link = screen.getByRole('link', { name: /Bia/ })
-    expect(link.getAttribute('href')).toBe('/acompanhantes/bia')
+    expect(link.getAttribute('href')).toBe('/modelos/bia')
   })
 
   it('não aparece sem perfis novos', async () => {

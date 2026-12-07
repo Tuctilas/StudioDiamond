@@ -241,7 +241,7 @@ function Dashboard() {
 
       {perfil.status === 'active' && (
         <Link
-          to="/acompanhantes/$slug"
+          to="/modelos/$slug"
           params={{ slug: perfil.slug }}
           className="mt-6 inline-block text-sm text-gold-400 underline"
         >

@@ -15,7 +15,7 @@ export function Novidades({ perfis }: { perfis: ProfileComCapa[] }) {
         {perfis.map((p) => (
           <Link
             key={p.id}
-            to="/acompanhantes/$slug"
+            to="/modelos/$slug"
             params={{ slug: p.slug }}
             className="group flex w-[4.75rem] flex-none flex-col items-center gap-1.5 sm:w-[5.5rem]"
           >

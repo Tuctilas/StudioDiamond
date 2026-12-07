@@ -12,7 +12,7 @@ export function ProfileCard({ p }: { p: ProfileComCapa }) {
   const plano = planoPorSlug(p.plano)
   return (
     <Link
-      to="/acompanhantes/$slug"
+      to="/modelos/$slug"
       params={{ slug: p.slug }}
       className="group relative block overflow-hidden rounded-2xl border border-gold-500/15 bg-noir-800 shadow-lg shadow-black/40 transition hover:-translate-y-1 hover:border-gold-500/60"
     >
