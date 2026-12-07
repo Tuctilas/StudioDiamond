@@ -119,7 +119,7 @@ export function Footer() {
       <div className="mx-auto flex max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between md:px-6 2xl:px-10">
         <div>
           © {new Date().getFullYear()} Studio Diamond · Conteúdo +18 · Todas
-          as modelos são maiores de 18 anos, com idade verificada.
+          as modelos e personagens são maiores de 18 anos.
         </div>
         <div className="flex gap-4">
           <Link to="/termos" className="flex min-h-[40px] items-center transition hover:text-ink">
