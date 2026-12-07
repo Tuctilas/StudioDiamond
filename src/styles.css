@@ -120,98 +120,19 @@ select:not([multiple]) {
   }
 }
 
-/* ===================== AMBIENTE / PALCO (do site antigo) ===================== */
-/* palco: dançarina sob holofote, cortinas de veludo, anel de neon e luzes de lounge — sempre atrás do conteúdo */
+/* ===================== AMBIENTE / FUNDO ===================== */
+/* fundo: cortinas de veludo bem escuras sobre quase preto — sempre atrás do
+   conteúdo e sem nada que dispute a atenção com as modelos */
 .ambient {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  background: #0a0709;
+  background: #050304;
 }
-/* 1) silhueta da mulher dançando (licença livre Pexels) */
-.dancer-video {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.85;
-  filter: brightness(0.34) contrast(1.4) sepia(0.5) saturate(1.15);
-  /* O vídeo é vertical (9:16). Em tela mais larga que isso ele fica inteiro,
-     na altura da tela, com as laterais esfumadas na névoa — antes era esticado
-     até cobrir a largura e cortava cabeça e pernas. */
-  left: 50%;
-  width: auto;
-  max-width: none;
-  aspect-ratio: 9 / 16;
-  transform: translateX(-50%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 72%, transparent 100%);
-}
-@media (max-aspect-ratio: 9 / 16) {
-  /* celular em pé, bem alto: cobre a tela toda, sem máscara */
-  .dancer-video {
-    left: 0;
-    width: 100%;
-    transform: none;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-/* 4) escurecimento p/ o texto ficar legível (mais leve no meio, mostra a silhueta) */
-.stage-tint {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(8, 5, 7, 0.9) 0%, rgba(8, 5, 7, 0.68) 30%, rgba(8, 5, 7, 0.72) 64%, rgba(8, 5, 7, 0.97) 100%),
-    radial-gradient(120% 85% at 50% 38%, rgba(8, 5, 7, 0.15) 28%, rgba(8, 5, 7, 0.85) 100%);
-}
-/* 4b) canhão de luz: feixe dourado vindo de cima, sobre a dançarina, balançando devagar */
-.spot {
-  position: absolute;
-  top: -10%;
-  left: 50%;
-  width: 95vmin;
-  height: 125%;
-  transform: translateX(-50%);
-  transform-origin: 50% 0;
-  mix-blend-mode: screen;
-  filter: blur(16px);
-  opacity: 0.5;
-  background: conic-gradient(
-    from 180deg at 50% 0%,
-    transparent 0deg 162deg,
-    rgba(244, 217, 138, 0.1) 170deg,
-    rgba(244, 217, 138, 0.2) 180deg,
-    rgba(244, 217, 138, 0.1) 190deg,
-    transparent 198deg 360deg
-  );
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 100%);
-  animation: spot 18s ease-in-out infinite;
-}
-@keyframes spot {
-  0%, 100% { transform: translateX(-50%) rotate(-4deg); }
-  50% { transform: translateX(-50%) rotate(4deg); }
-}
-/* 4c) bordas: em tela larga as laterais escurecem suave (moldura de palco), sem vazio cinza */
-.vinheta {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 70% 112% at 50% 45%, transparent 40%, rgba(6, 4, 5, 0.97) 100%);
-}
-/* 5) banho de luz dourada ambiente */
-.gold-wash {
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  mix-blend-mode: screen;
-  background:
-    radial-gradient(92% 70% at 50% 24%, rgba(201, 162, 78, 0.42), transparent 62%),
-    radial-gradient(80% 60% at 50% 104%, rgba(150, 110, 40, 0.5), transparent 60%);
-}
-/* 6) cortinas de veludo vinho nas laterais (show privé) */
+/* cortinas de veludo vinho nas laterais (show privé), escurecidas e com a
+   borda de dentro sumindo no escuro */
 .cortina { position: absolute; inset: 0; }
 .cortina::before,
 .cortina::after {
@@ -219,76 +140,27 @@ select:not([multiple]) {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 30vw;
-  background:
-    linear-gradient(180deg, rgba(201, 162, 78, 0.08), rgba(5, 3, 4, 0.35) 35%, rgba(0, 0, 0, 0.75) 100%),
-    repeating-linear-gradient(90deg, #110306 0, #3a0f17 1.4vw, #1f070c 2.8vw, #0c0204 4vw);
-}
-.cortina::before {
-  left: 0;
-  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent);
-  mask-image: linear-gradient(90deg, #000 45%, transparent);
-}
-.cortina::after {
-  right: 0;
-  -webkit-mask-image: linear-gradient(270deg, #000 45%, transparent);
-  mask-image: linear-gradient(270deg, #000 45%, transparent);
-}
-/* 6b) perfil da modelo: fundo quase preto e cortina bem mais escura,
-   com a borda de dentro sumindo no escuro, para o perfil ser o destaque */
-.ambient-perfil { background: #050304; }
-.ambient-perfil .cortina::before,
-.ambient-perfil .cortina::after {
   width: 24vw;
   background:
     linear-gradient(180deg, rgba(5, 3, 4, 0.55), rgba(5, 3, 4, 0.8) 100%),
     repeating-linear-gradient(90deg, #110306 0, #3a0f17 1.4vw, #1f070c 2.8vw, #0c0204 4vw);
 }
-.ambient-perfil .cortina::before {
+.cortina::before {
+  left: 0;
   -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent);
   mask-image: linear-gradient(90deg, #000 30%, transparent);
 }
-.ambient-perfil .cortina::after {
+.cortina::after {
+  right: 0;
   -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent);
   mask-image: linear-gradient(270deg, #000 30%, transparent);
 }
-/* 7) brilho do holofote no chão do palco */
-.chao {
-  position: absolute;
-  left: 50%;
-  bottom: -8vh;
-  width: 80vmin;
-  height: 26vmin;
-  transform: translateX(-50%);
-  background: radial-gradient(closest-side, rgba(244, 217, 138, 0.1), transparent);
-  filter: blur(18px);
-  mix-blend-mode: screen;
-}
-/* 8) anel de neon dourado atrás da dançarina */
-.halo {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  /* nunca maior que o vão entre as cortinas: antes, em janela estreita/quadrada,
-     o anel (só em vmin) invadia o veludo e mudava de tamanho de repente */
-  width: min(64vmin, 36vw);
-  height: min(64vmin, 36vw);
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  border: 1.5px solid rgba(244, 217, 138, 0.55);
-  box-shadow: 0 0 24px rgba(224, 189, 107, 0.4), inset 0 0 24px rgba(224, 189, 107, 0.2);
-  animation: halo 6s ease-in-out infinite;
-}
-@keyframes halo {
-  0%, 100% { opacity: 0.75; }
-  50% { opacity: 1; }
-}
-/* 9) luzes desfocadas de lounge */
+/* luzes desfocadas de lounge, bem leves (só fora do perfil) */
 .bokeh {
   position: absolute;
   inset: -5%;
   mix-blend-mode: screen;
-  opacity: 0.6;
+  opacity: 0.35;
   filter: blur(4px);
   background:
     radial-gradient(circle at 10% 22%, rgba(244, 217, 138, 0.35), transparent 2.6vmin),
@@ -306,12 +178,8 @@ select:not([multiple]) {
   to { transform: translate(2%, -3%); }
 }
 @media (max-width: 760px) {
-  .dancer-video { opacity: 0.8; }
   .cortina::before,
-  .cortina::after { width: 18vw; }
-  .ambient-perfil .cortina::before,
-  .ambient-perfil .cortina::after { width: 12vw; }
-  .halo { width: min(64vmin, 58vw); height: min(64vmin, 58vw); }
+  .cortina::after { width: 12vw; }
 }
 /* bolinha verde de "Disponível agora": a onda que pulsa só muda tamanho e
    transparência (leve até em celular fraco) */
@@ -372,8 +240,25 @@ select:not([multiple]) {
   8%, 30% { opacity: 1; }
   38%, 100% { opacity: 0; }
 }
+/* entrada 18+: o site aparece desfocado atrás da cortina e o conteúdo sobe devagar */
+.age-gate {
+  background: rgba(5, 3, 4, 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  animation: age-gate-fundo 0.5s ease-out both;
+}
+.age-gate-conteudo {
+  animation: age-gate-sobe 0.7s 0.1s ease-out both;
+}
+@keyframes age-gate-fundo {
+  from { opacity: 0; }
+}
+@keyframes age-gate-sobe {
+  from { opacity: 0; transform: translateY(12px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .spot, .halo, .bokeh, .ponto-vivo::after, .anel-story::before, .frase-viva > span { animation: none; }
+  .bokeh, .ponto-vivo::after, .anel-story::before, .frase-viva > span,
+  .age-gate, .age-gate-conteudo { animation: none; }
   .frase-viva > span:first-child { opacity: 1; }
 }
 /* conteúdo acima do ambiente (.ambient é fixed z-0 e vem antes no DOM).

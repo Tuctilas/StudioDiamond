@@ -26,8 +26,11 @@ import { Route as AuthenticatedPainelSaquesRouteImport } from './routes/_authent
 import { Route as AuthenticatedPainelPresentesRouteImport } from './routes/_authenticated.painel.presentes'
 import { Route as AuthenticatedPainelPlanoRouteImport } from './routes/_authenticated.painel.plano'
 import { Route as AuthenticatedPainelPerfilRouteImport } from './routes/_authenticated.painel.perfil'
+import { Route as AuthenticatedPainelLojinhaRouteImport } from './routes/_authenticated.painel.lojinha'
+import { Route as AuthenticatedPainelLojaAdminRouteImport } from './routes/_authenticated.painel.loja-admin'
 import { Route as AuthenticatedPainelFotosRouteImport } from './routes/_authenticated.painel.fotos'
 import { Route as AuthenticatedPainelElogiosRouteImport } from './routes/_authenticated.painel.elogios'
+import { Route as AuthenticatedPainelComprasRouteImport } from './routes/_authenticated.painel.compras'
 import { Route as AuthenticatedPainelCarteiraRouteImport } from './routes/_authenticated.painel.carteira'
 import { Route as AuthenticatedPainelAssinaturasRouteImport } from './routes/_authenticated.painel.assinaturas'
 import { Route as AuthenticatedPainelAssinantesRouteImport } from './routes/_authenticated.painel.assinantes'
@@ -122,6 +125,18 @@ const AuthenticatedPainelPerfilRoute =
     path: '/painel/perfil',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedPainelLojinhaRoute =
+  AuthenticatedPainelLojinhaRouteImport.update({
+    id: '/painel/lojinha',
+    path: '/painel/lojinha',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPainelLojaAdminRoute =
+  AuthenticatedPainelLojaAdminRouteImport.update({
+    id: '/painel/loja-admin',
+    path: '/painel/loja-admin',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedPainelFotosRoute =
   AuthenticatedPainelFotosRouteImport.update({
     id: '/painel/fotos',
@@ -132,6 +147,12 @@ const AuthenticatedPainelElogiosRoute =
   AuthenticatedPainelElogiosRouteImport.update({
     id: '/painel/elogios',
     path: '/painel/elogios',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedPainelComprasRoute =
+  AuthenticatedPainelComprasRouteImport.update({
+    id: '/painel/compras',
+    path: '/painel/compras',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedPainelCarteiraRoute =
@@ -174,8 +195,11 @@ export interface FileRoutesByFullPath {
   '/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
   '/painel/carteira': typeof AuthenticatedPainelCarteiraRoute
+  '/painel/compras': typeof AuthenticatedPainelComprasRoute
   '/painel/elogios': typeof AuthenticatedPainelElogiosRoute
   '/painel/fotos': typeof AuthenticatedPainelFotosRoute
+  '/painel/loja-admin': typeof AuthenticatedPainelLojaAdminRoute
+  '/painel/lojinha': typeof AuthenticatedPainelLojinhaRoute
   '/painel/perfil': typeof AuthenticatedPainelPerfilRoute
   '/painel/plano': typeof AuthenticatedPainelPlanoRoute
   '/painel/presentes': typeof AuthenticatedPainelPresentesRoute
@@ -197,8 +221,11 @@ export interface FileRoutesByTo {
   '/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
   '/painel/carteira': typeof AuthenticatedPainelCarteiraRoute
+  '/painel/compras': typeof AuthenticatedPainelComprasRoute
   '/painel/elogios': typeof AuthenticatedPainelElogiosRoute
   '/painel/fotos': typeof AuthenticatedPainelFotosRoute
+  '/painel/loja-admin': typeof AuthenticatedPainelLojaAdminRoute
+  '/painel/lojinha': typeof AuthenticatedPainelLojinhaRoute
   '/painel/perfil': typeof AuthenticatedPainelPerfilRoute
   '/painel/plano': typeof AuthenticatedPainelPlanoRoute
   '/painel/presentes': typeof AuthenticatedPainelPresentesRoute
@@ -223,8 +250,11 @@ export interface FileRoutesById {
   '/_authenticated/painel/assinantes': typeof AuthenticatedPainelAssinantesRoute
   '/_authenticated/painel/assinaturas': typeof AuthenticatedPainelAssinaturasRoute
   '/_authenticated/painel/carteira': typeof AuthenticatedPainelCarteiraRoute
+  '/_authenticated/painel/compras': typeof AuthenticatedPainelComprasRoute
   '/_authenticated/painel/elogios': typeof AuthenticatedPainelElogiosRoute
   '/_authenticated/painel/fotos': typeof AuthenticatedPainelFotosRoute
+  '/_authenticated/painel/loja-admin': typeof AuthenticatedPainelLojaAdminRoute
+  '/_authenticated/painel/lojinha': typeof AuthenticatedPainelLojinhaRoute
   '/_authenticated/painel/perfil': typeof AuthenticatedPainelPerfilRoute
   '/_authenticated/painel/plano': typeof AuthenticatedPainelPlanoRoute
   '/_authenticated/painel/presentes': typeof AuthenticatedPainelPresentesRoute
@@ -249,8 +279,11 @@ export interface FileRouteTypes {
     | '/painel/assinantes'
     | '/painel/assinaturas'
     | '/painel/carteira'
+    | '/painel/compras'
     | '/painel/elogios'
     | '/painel/fotos'
+    | '/painel/loja-admin'
+    | '/painel/lojinha'
     | '/painel/perfil'
     | '/painel/plano'
     | '/painel/presentes'
@@ -272,8 +305,11 @@ export interface FileRouteTypes {
     | '/painel/assinantes'
     | '/painel/assinaturas'
     | '/painel/carteira'
+    | '/painel/compras'
     | '/painel/elogios'
     | '/painel/fotos'
+    | '/painel/loja-admin'
+    | '/painel/lojinha'
     | '/painel/perfil'
     | '/painel/plano'
     | '/painel/presentes'
@@ -297,8 +333,11 @@ export interface FileRouteTypes {
     | '/_authenticated/painel/assinantes'
     | '/_authenticated/painel/assinaturas'
     | '/_authenticated/painel/carteira'
+    | '/_authenticated/painel/compras'
     | '/_authenticated/painel/elogios'
     | '/_authenticated/painel/fotos'
+    | '/_authenticated/painel/loja-admin'
+    | '/_authenticated/painel/lojinha'
     | '/_authenticated/painel/perfil'
     | '/_authenticated/painel/plano'
     | '/_authenticated/painel/presentes'
@@ -440,6 +479,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPainelPerfilRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/painel/lojinha': {
+      id: '/_authenticated/painel/lojinha'
+      path: '/painel/lojinha'
+      fullPath: '/painel/lojinha'
+      preLoaderRoute: typeof AuthenticatedPainelLojinhaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/painel/loja-admin': {
+      id: '/_authenticated/painel/loja-admin'
+      path: '/painel/loja-admin'
+      fullPath: '/painel/loja-admin'
+      preLoaderRoute: typeof AuthenticatedPainelLojaAdminRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/painel/fotos': {
       id: '/_authenticated/painel/fotos'
       path: '/painel/fotos'
@@ -452,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/painel/elogios'
       fullPath: '/painel/elogios'
       preLoaderRoute: typeof AuthenticatedPainelElogiosRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/painel/compras': {
+      id: '/_authenticated/painel/compras'
+      path: '/painel/compras'
+      fullPath: '/painel/compras'
+      preLoaderRoute: typeof AuthenticatedPainelComprasRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/painel/carteira': {
@@ -490,8 +550,11 @@ interface AuthenticatedRouteChildren {
   AuthenticatedPainelAssinantesRoute: typeof AuthenticatedPainelAssinantesRoute
   AuthenticatedPainelAssinaturasRoute: typeof AuthenticatedPainelAssinaturasRoute
   AuthenticatedPainelCarteiraRoute: typeof AuthenticatedPainelCarteiraRoute
+  AuthenticatedPainelComprasRoute: typeof AuthenticatedPainelComprasRoute
   AuthenticatedPainelElogiosRoute: typeof AuthenticatedPainelElogiosRoute
   AuthenticatedPainelFotosRoute: typeof AuthenticatedPainelFotosRoute
+  AuthenticatedPainelLojaAdminRoute: typeof AuthenticatedPainelLojaAdminRoute
+  AuthenticatedPainelLojinhaRoute: typeof AuthenticatedPainelLojinhaRoute
   AuthenticatedPainelPerfilRoute: typeof AuthenticatedPainelPerfilRoute
   AuthenticatedPainelPlanoRoute: typeof AuthenticatedPainelPlanoRoute
   AuthenticatedPainelPresentesRoute: typeof AuthenticatedPainelPresentesRoute
@@ -505,8 +568,11 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedPainelAssinantesRoute: AuthenticatedPainelAssinantesRoute,
   AuthenticatedPainelAssinaturasRoute: AuthenticatedPainelAssinaturasRoute,
   AuthenticatedPainelCarteiraRoute: AuthenticatedPainelCarteiraRoute,
+  AuthenticatedPainelComprasRoute: AuthenticatedPainelComprasRoute,
   AuthenticatedPainelElogiosRoute: AuthenticatedPainelElogiosRoute,
   AuthenticatedPainelFotosRoute: AuthenticatedPainelFotosRoute,
+  AuthenticatedPainelLojaAdminRoute: AuthenticatedPainelLojaAdminRoute,
+  AuthenticatedPainelLojinhaRoute: AuthenticatedPainelLojinhaRoute,
   AuthenticatedPainelPerfilRoute: AuthenticatedPainelPerfilRoute,
   AuthenticatedPainelPlanoRoute: AuthenticatedPainelPlanoRoute,
   AuthenticatedPainelPresentesRoute: AuthenticatedPainelPresentesRoute,
