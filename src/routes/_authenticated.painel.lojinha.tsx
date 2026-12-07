@@ -16,6 +16,7 @@ import type { ItemComLances, PedidoLoja } from '#/lib/loja-queries'
 import { pastaDaModelo } from '#/lib/modelo-gerenciada'
 import { planoPorSlug } from '#/lib/planos'
 import { podeReceberPresente } from '#/lib/perfil-ui'
+import { LOJINHA_ATIVA } from '#/lib/recursos'
 import { fmtBRL, supabase } from '#/lib/supabase'
 import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
@@ -121,7 +122,8 @@ function PainelLojinha() {
     )
   }
 
-  const podeVender = podeReceberPresente(planoPorSlug(perfil.plano)?.slug) && perfil.status === 'active'
+  const podeVender =
+    LOJINHA_ATIVA && podeReceberPresente(planoPorSlug(perfil.plano)?.slug) && perfil.status === 'active'
   const pendentes = pedidos.filter((p) => p.status === 'pago' || p.status === 'enviado').length
 
   async function acao(f: () => Promise<{ error: string | null }>) {
@@ -139,7 +141,12 @@ function PainelLojinha() {
         fica guardado até a cliente receber e depois cai na sua Carteira.
       </p>
 
-      {!podeVender && (
+      {!LOJINHA_ATIVA ? (
+        <div className="mt-5 rounded-2xl border border-gold-500/30 bg-gold-500/5 p-4 text-sm text-ink/85">
+          A lojinha está desativada por enquanto: os itens não aparecem no site e não dá para
+          cadastrar novos. Os pedidos já feitos continuam aqui.
+        </div>
+      ) : !podeVender && (
         <div className="mt-5 rounded-2xl border border-gold-500/30 bg-gold-500/5 p-4 text-sm text-ink/85">
           A Lojinha é dos planos Ouro, Diamante e Ruby e só abre com o perfil publicado. O plano é
           definido pela administração do Studio Diamond.

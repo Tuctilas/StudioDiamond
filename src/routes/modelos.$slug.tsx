@@ -14,6 +14,7 @@ import { planoPorSlug } from '#/lib/planos'
 import { abasDoPerfil, contagemMidias, itensGaleria, podeReceberPresente } from '#/lib/perfil-ui'
 import type { AbaPerfil } from '#/lib/perfil-ui'
 import { getItensDoPerfil } from '#/lib/loja-queries'
+import { LOJINHA_ATIVA } from '#/lib/recursos'
 import { getElogiosPublicos, getProfileBySlug } from '#/lib/queries'
 import { GRUPOS_CARAC } from '#/lib/supabase'
 
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/modelos/$slug')({
   loader: async ({ params }) => {
     const perfil = await getProfileBySlug(params.slug)
     if (!perfil) throw notFound()
-    const podeVender = !perfil.ia && podeReceberPresente(planoPorSlug(perfil.plano)?.slug)
+    const podeVender = LOJINHA_ATIVA && !perfil.ia && podeReceberPresente(planoPorSlug(perfil.plano)?.slug)
     const [elogios, itensLoja] = await Promise.all([
       getElogiosPublicos(perfil.id),
       podeVender ? getItensDoPerfil(perfil.id).catch(() => []) : Promise.resolve([]),
@@ -39,7 +40,7 @@ export const Route = createFileRoute('/modelos/$slug')({
       loaderData.bio?.slice(0, 150) ??
       (loaderData.ia
         ? `Conteúdo de ${nome}, modelo de IA, no Studio Diamond: fotos e VIP.`
-        : `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`)
+        : `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP e presentes.`)
     const capa =
       loaderData.fotos.find((f) => f.is_capa && f.tipo !== 'video') ??
       loaderData.fotos.find((f) => f.tipo !== 'video')

@@ -55,7 +55,7 @@ export const Route = createFileRoute('/')({
       {
         name: 'description',
         content:
-          'As modelos mais desejadas do Brasil em um só lugar: conteúdo exclusivo, VIP, presentes e lojinha.',
+          'As modelos mais desejadas do Brasil em um só lugar: conteúdo exclusivo, VIP e presentes.',
       },
     ],
   }),
@@ -175,7 +175,7 @@ function Home() {
           </span>
         </p>
         <p className="mx-auto mt-2 max-w-md text-[15px] text-ink/70 2xl:max-w-lg 2xl:text-base">
-          Conteúdo exclusivo das modelos do Studio. Assine o VIP, envie presentes e garimpe a lojinha.
+          Conteúdo exclusivo das modelos do Studio. Assine o VIP e envie presentes para quem você curte.
         </p>
       </section>
 
@@ -234,7 +234,7 @@ function Home() {
         </h2>
         <p className="mt-3">
           O Studio Diamond reúne modelos e seus conteúdos exclusivos. Assine o VIP de quem você
-          gosta, envie presentes e conheça a lojinha. Tudo é administrado pelo Studio, em um
+          gosta e envie presentes. Tudo é administrado pelo Studio, em um
           ambiente discreto e restrito a maiores de 18 anos.
         </p>
       </section>
