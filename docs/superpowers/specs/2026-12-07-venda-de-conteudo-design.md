@@ -52,6 +52,27 @@ nem cadastro aberto de modelos. Para testar, o admin gera algumas modelos fictí
    (`slug` `teste-*`), sem conta, sem WhatsApp/redes/cidade/preço, com capa e galeria de
    exemplo, VIP ligado e itens ativos na lojinha. Bloco final para apagar tudo.
 
+## Modelos de IA (decidido em 07/12, depois da aprovação)
+
+O dono quer modelos padrão geradas por IA para movimentar o site, **só para vendas**.
+
+- Coluna nova `profiles.ia boolean not null default false` (em `venda-conteudo.sql`).
+- **Identificação discreta, ligada por uma chave.** A chave "É modelo de IA" (`ia`) fica no
+  formulário do perfil e só o admin a vê. Ligada: selo pequeno "Modelo de IA" ao lado do
+  nome no perfil, a linha "Personagem criada por inteligência artificial. Todo o conteúdo é
+  gerado por IA." e uma nota curta "Conteúdo gerado por IA." junto do botão de assinar o VIP.
+  **Na vitrine não há selo.** Com `ia` ligada a modelo nunca mostra o selo de verificada.
+  Some do site a promessa "fotos reais".
+- A chave existe para separar modelos reais de modelos de IA. O dono foi avisado de que
+  desligá-la numa personagem de IA é propaganda enganosa e fica sob responsabilidade dele.
+- **Só VIP:** sem presentes e sem lojinha (abas, botões e barra fixa escondem essas ações;
+  no painel, a Lojinha de uma modelo de IA mostra que ela não vende itens).
+- Na Moderação, "Nova modelo" tem a opção "É modelo de IA" (marcada por padrão).
+- O seed cria **8 modelos de IA** (`teste-*`), sem verificado, com VIP ligado e sem itens
+  na lojinha. As imagens de verdade o admin sobe pelo painel; elas devem ter aparência
+  claramente adulta e não imitar pessoa real.
+- Termos de uso ganham um parágrafo dizendo que há personagens de IA, sempre identificadas.
+
 ## Ajuste em relação ao que foi apresentado
 
 Foi dito que "vender deixa de depender do plano". A regra "só Ouro, Diamante ou Ruby

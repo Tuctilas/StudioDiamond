@@ -20,6 +20,7 @@
 - Comandos: testes `npx vitest run`, tipos `npx tsc --noEmit -p .`, rotas `npx tsr generate`.
 - Commits com `git -c user.name="Gustavo Macedo" -c user.email="gustavomacedo1804@gmail.com" commit` (o terminal não tem identidade) e a linha `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Sem deploy.
+- Modelos de IA (`profiles.ia = true`, chave "É modelo de IA" que só o admin vê no formulário do perfil): **sem selo na vitrine**; no perfil, selo pequeno "Modelo de IA" ao lado do nome + linha "Personagem criada por inteligência artificial. Todo o conteúdo é gerado por IA." + nota "Conteúdo gerado por IA." junto do botão de assinar o VIP; nunca mostram verificado; **só VIP** (sem presentes, sem lojinha). O site não promete "fotos reais".
 
 ---
 
@@ -93,6 +94,17 @@ por:
 ```
 
 Antes do bloco 3, um comentário: `-- 3) Fotos da lojinha: valida contra a pasta da modelo (conta ou id do perfil)`.
+
+Bloco 4, no fim do arquivo:
+
+```sql
+-- 4) Modelos de IA: personagens geradas por inteligência artificial, sempre
+--    identificadas no site e só com venda de VIP.
+alter table public.profiles
+  add column if not exists ia boolean not null default false;
+```
+
+E em `src/lib/supabase.ts`, na interface `Profile`, acrescente `ia: boolean` (junto dos outros booleanos, com o comentário `/** personagem de IA: selo visível, só VIP */`).
 
 - [ ] **Step 2: Conferir** que o arquivo não tem `drop` de coluna/tabela e que a função copiada é idêntica à original salvo a linha trocada (`git diff --no-index` mental: compare com `sed -n` da original).
 
@@ -266,12 +278,13 @@ Crie `src/routes/acompanhantes.index.tsx` com `createFileRoute('/acompanhantes/'
 
 - [ ] **Step 1: Teste que falha** em `ProfileCard.test.tsx` (manter o padrão de render já usado no arquivo):
   - com `vip_ativo: true, vip_preco: 90` aparece texto que casa `/VIP R\$\s?90,00\/mês/`;
-  - com `cidade: 'sao-paulo', bairro: 'Jardins', preco_hora: 600, disponivel_ate: <amanhã>` **não** aparecem "Jardins", "São Paulo", "600" nem "Disponível agora".
+  - com `cidade: 'sao-paulo', bairro: 'Jardins', preco_hora: 600, disponivel_ate: <amanhã>` **não** aparecem "Jardins", "São Paulo", "600" nem "Disponível agora";
+  - com `ia: true, verificado: true` **não** aparece o selo de verificado (`aria-label="Perfil verificado"`) e não aparece nenhum selo de IA (a vitrine não tem selo de IA).
   Apague casos antigos que esperavam bairro/cidade/preço/disponível.
 
 - [ ] **Step 2: Rodar** `npx vitest run src/components/ProfileCard.test.tsx` — FAIL.
 
-- [ ] **Step 3: Implementar.** `ProfileCard`: sai `cidadePorSlug`, `estaDisponivel`, o selo "Disponível agora" e a linha bairro/cidade/preço; a linha de baixo vira só `{rotulo && <span className="font-semibold text-gold-300">{rotulo}</span>}` com `const rotulo = rotuloVip(p.vip_ativo, p.vip_preco)`. `queries.ts`: tire `cidade`, `precoMin`, `precoMax` de `FiltrosListagem` e as linhas `.in('cidade'…)`, `.gte/.lte('preco_hora'…)`. `index.tsx`: saem `cidade` e `preco` de `BuscaParams`/`validateSearch`/loader/contagem de filtros, a seção "Escolha a cidade" inteira, o `Bloco` "Valor" e a constante `PRECOS`, `toggleMulti` aceita só `'categoria' | 'fetiche'`, sai `CardAnuncie`/`mostrarCardAnuncie`; o subtítulo vira "Conteúdo exclusivo de modelos verificadas. Assine o VIP, envie presentes e garimpe a lojinha."; `head` description vira "As modelos mais desejadas do Brasil em um só lugar: conteúdo exclusivo, VIP, presentes e lojinha. Perfis verificados." Mantenha o resto (Categoria, Fetiches, Idade, Novidades).
+- [ ] **Step 3: Implementar.** `ProfileCard`: sai `cidadePorSlug`, `estaDisponivel`, o selo "Disponível agora" e a linha bairro/cidade/preço; a linha de baixo vira só `{rotulo && <span className="font-semibold text-gold-300">{rotulo}</span>}` com `const rotulo = rotuloVip(p.vip_ativo, p.vip_preco)`. O selo de verificado (`BadgeCheck`) só aparece se `p.verificado && !p.ia`. `queries.ts`: tire `cidade`, `precoMin`, `precoMax` de `FiltrosListagem` e as linhas `.in('cidade'…)`, `.gte/.lte('preco_hora'…)`. `index.tsx`: saem `cidade` e `preco` de `BuscaParams`/`validateSearch`/loader/contagem de filtros, a seção "Escolha a cidade" inteira, o `Bloco` "Valor" e a constante `PRECOS`, `toggleMulti` aceita só `'categoria' | 'fetiche'`, sai `CardAnuncie`/`mostrarCardAnuncie`; o subtítulo vira "Conteúdo exclusivo das modelos do Studio. Assine o VIP, envie presentes e garimpe a lojinha."; `head` description vira "As modelos mais desejadas do Brasil em um só lugar: conteúdo exclusivo, VIP, presentes e lojinha." Mantenha o resto (Categoria, Fetiches, Idade, Novidades).
 
 - [ ] **Step 4: Rodar** `npx vitest run` e `npx tsc --noEmit -p .` — PASS (erros restantes só nos arquivos das Tasks 5–8).
 
@@ -285,11 +298,11 @@ Crie `src/routes/acompanhantes.index.tsx` com `createFileRoute('/acompanhantes/'
 - Modify: `src/routes/modelos.$slug.tsx`, `src/components/perfil/PerfilTopo.tsx`, `src/components/perfil/PerfilTopo.test.tsx`, `src/components/perfil/BarraContato.tsx`
 - Delete (se sem uso): `src/components/perfil/IconeWhatsApp.tsx`, `src/components/perfil/redes.ts`
 
-- [ ] **Step 1: Teste que falha** em `PerfilTopo.test.tsx`: renderizar sem as props `whatsapp`, `redes`, `local`, `precos` e verificar que não há link `WhatsApp`, nem `data-testid="perfil-precos"`; ajustar os testes existentes que passavam essas props.
+- [ ] **Step 1: Teste que falha** em `PerfilTopo.test.tsx`: renderizar sem as props `whatsapp`, `redes`, `local`, `precos` e verificar que não há link `WhatsApp`, nem `data-testid="perfil-precos"`; ajustar os testes existentes que passavam essas props. Nova prop `ia: boolean`: com `ia` aparece o texto "Modelo de IA" e a frase "Personagem criada por inteligência artificial. Todo o conteúdo é gerado por IA.", e **não** aparece "Perfil verificado" mesmo com `verificado`; sem `ia`, nada disso aparece.
 
 - [ ] **Step 2: Rodar** — FAIL (props obrigatórias / elementos presentes).
 
-- [ ] **Step 3: Implementar.** `PerfilTopo`: saem as props `local`, `precos`, `whatsapp`, `redes`, os blocos CONTATO E REDES (fica só o botão "Enviar presente"), o `MapPin`/local e o bloco PREÇOS. `BarraContato`: sai `whatsapp`; renomeie o componente para `BarraAcoes` (arquivo `BarraAcoes.tsx`) com props `{ podePresente, onPresente }`, botão "Enviar presente" `flex-1`. `modelos.$slug.tsx`: saem `waLink`, `cidadePorSlug`, `REDE_PATH/hrefRede`, `redes`, `local`, as specs "Cidade"/"Bairro"; `head`: título `${nome} — Conteúdo exclusivo | Studio Diamond`, descrição padrão `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`, JSON-LD sem `address`; o not-found diz "Ver todas as modelos". Apague `IconeWhatsApp.tsx`/`redes.ts` se `grep` mostrar zero usos; `waLink` em `supabase.ts` só sai se ninguém mais usar.
+- [ ] **Step 3: Implementar.** `PerfilTopo`: saem as props `local`, `precos`, `whatsapp`, `redes`, os blocos CONTATO E REDES (fica só o botão "Enviar presente"), o `MapPin`/local e o bloco PREÇOS. `BarraContato`: sai `whatsapp`; renomeie o componente para `BarraAcoes` (arquivo `BarraAcoes.tsx`) com props `{ podePresente, onPresente }`, botão "Enviar presente" `flex-1`. `modelos.$slug.tsx`: saem `waLink`, `cidadePorSlug`, `REDE_PATH/hrefRede`, `redes`, `local`, as specs "Cidade"/"Bairro"; `head`: título `${nome} — Conteúdo exclusivo | Studio Diamond`, descrição padrão `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`, JSON-LD sem `address`; o not-found diz "Ver todas as modelos". Apague `IconeWhatsApp.tsx`/`redes.ts` se `grep` mostrar zero usos; `waLink` em `supabase.ts` só sai se ninguém mais usar. **Modelo de IA:** em `PerfilTopo`, com `ia`, o selo "Modelo de IA" (mesmo estilo do selo de plano, borda dourada) ao lado do nome e, logo abaixo do nome, a linha `Personagem criada por inteligência artificial. Todo o conteúdo é gerado por IA.` (`text-xs text-muted`); o `BadgeCheck` só com `verificado && !ia`. Em `modelos.$slug.tsx`: `const podePresente = !p.ia && podeReceberPresente(plano?.slug)` e o loader não busca itens da lojinha quando `perfil.ia` (`podeVender` passa a ser `!perfil.ia && podeReceberPresente(...)`), então somem abas/botões de presente e lojinha e a barra fixa; `head` do perfil de IA usa título `${nome} — Modelo de IA | Studio Diamond`. Em `src/components/VipArea.tsx`, nova prop `ia: boolean` (passada por `modelos.$slug.tsx`): com `ia`, logo acima do botão de assinar aparece `<p className="text-xs text-muted">Conteúdo gerado por IA.</p>`; acrescente esse caso no teste de `VipArea`/`PreviaVip` que já renderiza o botão de assinar (se não houver teste que renderize o botão, crie um em `src/components/VipArea.test.tsx` seguindo o padrão de mocks de `PreviaVip.test.tsx`).
 
 - [ ] **Step 4: Rodar** `npx vitest run` e `npx tsc --noEmit -p .`.
 
@@ -321,6 +334,8 @@ Crie `src/routes/acompanhantes.index.tsx` com `createFileRoute('/acompanhantes/'
 - Modify: `src/routes/_authenticated.painel.perfil.tsx`
 
 - [ ] **Step 1:** saem do estado inicial, do carregamento, do `payload` e do JSX: `cidade`, `bairro`, `telefone`, `whatsapp`, `preco_hora`, `preco_2h`, `preco_pernoite`, `rede_*` (e a seção de redes/contato/valores). O slug gerado vira `slugify(form.nome_exibicao)` (sem cidade). Não grave essas colunas (nem com `null`), para não apagar dados antigos.
+
+- [ ] **Step 1b: Chave "É modelo de IA".** Só quando `useAuth().isAdmin`: na seção "Identificação", um checkbox `É modelo de IA` com a ajuda `Ligado, o perfil avisa que é personagem de IA e vende só o VIP. Desligue só para modelos reais.`; carrega de `data.ia` e entra no `payload` como `ia`. Para quem não é admin o campo não aparece e **não** entra no payload.
 
 - [ ] **Step 2: Rodar** `npx tsc --noEmit -p .` e `npx vitest run`.
 
@@ -371,7 +386,7 @@ const { data, error } = await supabase
   .single()
 ```
 
-  e navega para `/painel/perfil?modelo=<id>`. Em cada modelo da lista, link **"Gerenciar"** para `/painel/perfil` com `search={{ modelo: p.id }}`.
+  e navega para `/painel/perfil?modelo=<id>`. Junto do nome, um checkbox **"É modelo de IA"** marcado por padrão; marcado, o insert leva também `ia: true, verificado: false`. Na lista da Moderação, modelos com `ia` mostram o selo "IA" e o botão de verificar fica escondido para elas. Em `painel.lojinha`, se o perfil carregado tem `ia`, mostre só o aviso "Modelos de IA vendem só o VIP; a lojinha fica desligada." e nada mais. Em cada modelo da lista, link **"Gerenciar"** para `/painel/perfil` com `search={{ modelo: p.id }}`.
 
 - [ ] **Step 5: Rodar** `npx tsc --noEmit -p .` e `npx vitest run`.
 
@@ -384,7 +399,7 @@ const { data, error } = await supabase
 **Files:**
 - Modify: `src/routes/termos.tsx`, `src/routes/privacidade.tsx`, `src/routes/__root.tsx`, `src/lib/cidades.ts` (se só restarem textos SEO sem uso, apagar o arquivo e o import), qualquer outro achado por `grep -rni "acompanhante\|whatsapp\|anunciante" src --include=*.tsx --include=*.ts`.
 
-- [ ] **Step 1:** reescreva os trechos de termos/privacidade que falam de anúncio de acompanhante, contato por WhatsApp, cidades e encontros para "plataforma de venda de conteúdo digital de modelos maiores de 18 anos, administrada pelo Studio Diamond"; mantenha VIP, presentes, lojinha, pagamentos, idade mínima e privacidade de dados. `__root.tsx`: meta padrão sem "acompanhantes".
+- [ ] **Step 1:** reescreva os trechos de termos/privacidade que falam de anúncio de acompanhante, contato por WhatsApp, cidades e encontros para "plataforma de venda de conteúdo digital de modelos maiores de 18 anos, administrada pelo Studio Diamond"; mantenha VIP, presentes, lojinha, pagamentos, idade mínima e privacidade de dados. `__root.tsx`: meta padrão sem "acompanhantes". Nos termos, um parágrafo: "Algumas modelos do Studio Diamond são personagens criadas por inteligência artificial. O perfil delas avisa que são personagens de IA, e todo o conteúdo delas é gerado por IA; não representam pessoas reais." Em todo o site, sai a promessa "fotos reais".
 - [ ] **Step 2:** o grep acima devolve só nomes de colunas/tipos (ex.: `whatsapp: string | null` em `supabase.ts`) e nenhum texto visível.
 - [ ] **Step 3: Rodar** `npx vitest run` e `npx tsc --noEmit -p .`.
 - [ ] **Step 4: Commit** — `copy: textos de venda de conteúdo`
@@ -396,10 +411,10 @@ const { data, error } = await supabase
 **Files:**
 - Modify (reescrever): `supabase/seed-teste.sql`
 
-- [ ] **Step 1:** 8 modelos `teste-*` (Marina, Juliana, Bianca, Larissa, Sabrina, Carol, Helena, Yasmin), `user_id` nulo, idades 21–29, bio curta de teste, `status 'active'`, planos variados mas todos que vendem (`ruby`, `diamante`, `ouro`), `verificado true`, duas com `destaque`, `vip_ativo true` e `vip_preco` entre 39 e 99, `termos_aceitos_em now()`. **Sem** `cidade`, `bairro`, `telefone`, `whatsapp`, `preco_*`, `rede_*`. Mesmo esquema do seed atual: `disable trigger trg_protect_profile` só durante o insert, `on conflict (slug) do nothing`.
+- [ ] **Step 1:** 8 **modelos de IA** `teste-*` (Marina, Juliana, Bianca, Larissa, Sabrina, Carol, Helena, Yasmin), `user_id` nulo, `ia true`, idades 21–29, bio curta que deixa claro que é personagem de IA (ex.: "Personagem de IA do Studio. Ensaios exclusivos no VIP."), `status 'active'`, planos variados mas todos que vendem (`ruby`, `diamante`, `ouro`), `verificado false`, duas com `destaque`, `vip_ativo true` e `vip_preco` entre 39 e 99, `termos_aceitos_em now()`. **Sem** `cidade`, `bairro`, `telefone`, `whatsapp`, `preco_*`, `rede_*`. Mesmo esquema do seed atual: `disable trigger trg_protect_profile` só durante o insert, `on conflict (slug) do nothing`.
 - [ ] **Step 2:** fotos: capa + 5 fotos de galeria por modelo com `https://picsum.photos/seed/<slug>-<n>/600/800` (só onde ainda não há foto). Categorias como no seed atual.
 - [ ] **Step 3:** VIP: 4 linhas em `vip_media` por modelo apontando para `<profile id>/exemplo-<n>.jpg` (conteúdo de verdade sobe pelo painel; a prévia desfocada usa as fotos públicas). Confira as colunas obrigatórias de `vip_media` em `supabase/vip.sql` antes.
-- [ ] **Step 4:** lojinha: 2 itens `status 'ativo'`, modo `venda`, `fotos '{}'` (o trigger aceita lista vazia), por modelo. Confira as colunas obrigatórias de `loja_itens` em `supabase/lojinha.sql` e use `set_config('lojinha.sistema','1', true)` se o trigger exigir.
+- [ ] **Step 4:** lojinha: **nenhum item** (modelos de IA vendem só VIP). Não crie presentes nem itens.
 - [ ] **Step 5:** bloco final comentado para apagar: `delete from public.profiles where slug like 'teste-%';`.
 - [ ] **Step 6: Commit** — `chore(sql): seed de modelos de teste para venda de conteúdo`
 
