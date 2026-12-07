@@ -13,6 +13,13 @@ export const Route = createFileRoute('/_authenticated/painel/vip')({
   component: PainelVip,
 })
 
+/** A coluna `liberada` só existe depois de rodar supabase/vip-previa.sql. */
+function erroPrevia(mensagem: string) {
+  return /liberada/.test(mensagem)
+    ? 'Falta rodar supabase/vip-previa.sql no Supabase para liberar a prévia grátis.'
+    : `Não deu para alterar a prévia: ${mensagem}`
+}
+
 const MAX_VIP = 100
 
 interface PerfilVip {
@@ -34,6 +41,9 @@ function PainelVip() {
   const { modeloId, filtro } = usePerfilDoPainel()
   const [perfil, setPerfil] = useState<PerfilVip | null>(null)
   const [midias, setMidias] = useState<VipMedia[]>([])
+  // miniaturas dos publicados (URLs assinadas: o bucket é privado)
+  const [miniaturas, setMiniaturas] = useState<Record<string, string>>({})
+  const [msgPrevia, setMsgPrevia] = useState('')
   const [comentarios, setComentarios] = useState<VipComment[]>([])
   const [ativo, setAtivo] = useState(false)
   const [preco, setPreco] = useState('')
@@ -82,8 +92,46 @@ function PainelVip() {
         .eq('profile_id', profileId)
         .order('created_at', { ascending: false }),
     ])
-    setMidias((m ?? []) as VipMedia[])
+    const lista = (m ?? []) as VipMedia[]
+    setMidias(lista)
     setComentarios((c ?? []) as VipComment[])
+    if (lista.length) {
+      const { data: assinadas } = await supabase.storage
+        .from('vip-conteudo')
+        .createSignedUrls(
+          lista.map((x) => x.path),
+          3600,
+        )
+      const mapa: Record<string, string> = {}
+      lista.forEach((x, i) => {
+        const url = assinadas?.[i]?.signedUrl
+        if (url) mapa[x.id] = url
+      })
+      setMiniaturas(mapa)
+    } else {
+      setMiniaturas({})
+    }
+  }
+
+  // Prévia grátis: no máximo uma por modelo. Liberar uma tira a anterior.
+  async function alternarPrevia(m: VipMedia) {
+    setMsgPrevia('')
+    if (m.liberada) {
+      const { error } = await supabase.from('vip_media').update({ liberada: false }).eq('id', m.id)
+      if (error) return setMsgPrevia(erroPrevia(error.message))
+    } else {
+      const { error: e1 } = await supabase
+        .from('vip_media')
+        .update({ liberada: false })
+        .eq('profile_id', m.profile_id)
+        .eq('liberada', true)
+      if (e1) return setMsgPrevia(erroPrevia(e1.message))
+      const { error: e2 } = await supabase.from('vip_media').update({ liberada: true }).eq('id', m.id)
+      if (e2) return setMsgPrevia(erroPrevia(e2.message))
+    }
+    setMidias((l) =>
+      l.map((x) => (x.id === m.id ? { ...x, liberada: !m.liberada } : { ...x, liberada: m.liberada ? x.liberada : false })),
+    )
   }
 
   if (carregando) return <p className="text-sm text-muted">Carregando…</p>
@@ -348,16 +396,52 @@ function PainelVip() {
       )}
 
       {/* PUBLICADOS */}
-      {midias.length > 0 && <h2 className="mt-8 font-display text-lg">Publicados</h2>}
+      {midias.length > 0 && (
+        <>
+          <h2 className="mt-8 font-display text-lg">Publicados</h2>
+          <p className="mt-1 text-sm text-muted">
+            Libere uma mídia como <b>prévia grátis</b>: quem não assina vê ela sem desfoque no
+            perfil. Só uma por vez.
+          </p>
+          {msgPrevia && <p className="mt-2 text-sm text-gold-400">{msgPrevia}</p>}
+        </>
+      )}
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {midias.map((m) => (
-          <div key={m.id} className="relative rounded-xl border border-line p-2 text-center">
-            <div className="flex aspect-[3/4] items-center justify-center rounded bg-noir-800 text-xs text-muted">
-              {m.tipo === 'video' ? '🎬 vídeo' : '🖼 foto'}
+          <div
+            key={m.id}
+            className={`relative rounded-xl border p-2 text-center ${m.liberada ? 'border-emerald-400/60' : 'border-line'}`}
+          >
+            <div className="relative flex aspect-[3/4] items-center justify-center overflow-hidden rounded bg-noir-800 text-xs text-muted">
+              {miniaturas[m.id] ? (
+                m.tipo === 'video' ? (
+                  <video src={miniaturas[m.id]} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                ) : (
+                  <img src={miniaturas[m.id]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                )
+              ) : (
+                <span>{m.tipo === 'video' ? '🎬 vídeo' : '🖼 foto'}</span>
+              )}
               {m.tamanho === 'grande' && (
-                <span className="ml-1 text-gold-400">· grande</span>
+                <span className="absolute right-1 top-1 rounded bg-black/70 px-1.5 py-0.5 text-[10px] text-gold-300">grande</span>
+              )}
+              {m.liberada && (
+                <span className="absolute left-1 top-1 rounded bg-emerald-500/90 px-1.5 py-0.5 text-[10px] font-semibold text-noir-950">
+                  Prévia grátis
+                </span>
               )}
             </div>
+            <button
+              type="button"
+              onClick={() => alternarPrevia(m)}
+              className={`mt-2 w-full rounded-lg border px-2 py-1 text-xs transition ${
+                m.liberada
+                  ? 'border-emerald-400/60 text-emerald-300 hover:bg-emerald-500/10'
+                  : 'border-gold-500/40 text-gold-300 hover:bg-gold-500/10'
+              }`}
+            >
+              {m.liberada ? 'Tirar prévia grátis' : 'Liberar como prévia grátis'}
+            </button>
             <div className="mt-2 flex justify-center gap-3 text-xs">
               <button onClick={() => alternarTamanhoVip(m)} className="text-gold-400 hover:underline">
                 {m.tamanho === 'grande' ? 'menor' : 'maior'}

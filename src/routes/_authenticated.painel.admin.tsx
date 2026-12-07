@@ -18,7 +18,7 @@ type PerfilModeracao = Profile & {
 
 function Moderacao() {
   const { loading, isAdmin } = useAuth()
-  const [aba, setAba] = useState<'pending' | 'active' | 'paused'>('pending')
+  const [aba, setAba] = useState<'pending' | 'active' | 'paused'>('active')
   const [lista, setLista] = useState<PerfilModeracao[]>([])
   const navigate = useNavigate()
   // "Nova modelo": perfil sem conta própria, criado e gerenciado pelo admin.
@@ -194,8 +194,8 @@ function Moderacao() {
       <div className="mt-5 flex gap-2 text-sm">
         {(
           [
-            ['pending', '⏳ Pendentes'],
             ['active', '✅ Publicados'],
+            ['pending', '⏳ Pendentes'],
             ['paused', '⏸ Pausados'],
           ] as const
         ).map(([k, label]) => (

@@ -36,6 +36,7 @@ export function VipArea({
   const [liberado, setLiberado] = useState(false)
   const [assinante, setAssinante] = useState(false)
   const [midias, setMidias] = useState<MidiaComUrl[]>([])
+  const [previa, setPrevia] = useState<MidiaComUrl | null>(null)
   const [comentarios, setComentarios] = useState<Record<string, VipComment[]>>({})
   const [rascunho, setRascunho] = useState<Record<string, string>>({})
   const [assinando, setAssinando] = useState(false)
@@ -76,7 +77,21 @@ export function VipArea({
       if (cancel) return
       setAssinante(assina)
       setLiberado(podeVer)
-      if (!podeVer) return
+      if (!podeVer) {
+        // prévia grátis (uma mídia que a modelo deixou aberta); sem ela, segue só o desfoque
+        const { data: pv, error: erroPv } = await supabase
+          .from('vip_media')
+          .select('*')
+          .eq('profile_id', profileId)
+          .eq('liberada', true)
+          .maybeSingle()
+        if (erroPv || !pv) return
+        const { data: signed } = await supabase.storage
+          .from('vip-conteudo')
+          .createSignedUrl(pv.path, 3600)
+        if (!cancel && signed?.signedUrl) setPrevia({ ...(pv as VipMedia), signedUrl: signed.signedUrl })
+        return
+      }
 
       const { data: m } = await supabase
         .from('vip_media')
@@ -253,6 +268,34 @@ export function VipArea({
           {/* ETAPA 1 — chamada */}
           {etapa === 'inicio' && (
             <>
+              {previa && (
+                <figure className="mx-auto mb-5 max-w-xs">
+                  <div className="relative overflow-hidden rounded-xl border border-gold-500/30">
+                    {previa.tipo === 'video' ? (
+                      <video
+                        src={previa.signedUrl}
+                        controls
+                        playsInline
+                        preload="metadata"
+                        className="w-full"
+                        onContextMenu={(e) => e.preventDefault()}
+                      />
+                    ) : (
+                      <img
+                        src={previa.signedUrl}
+                        alt={`Prévia grátis de ${nome}`}
+                        loading="lazy"
+                        draggable={false}
+                        className="w-full"
+                        onContextMenu={(e) => e.preventDefault()}
+                      />
+                    )}
+                    <span className="absolute left-2 top-2 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold-300">
+                      Prévia grátis
+                    </span>
+                  </div>
+                </figure>
+              )}
               {total > 0 ? (
                 <div className="mb-5">
                   <PreviaVip {...previasVip(fotosPublicas, total)} />

@@ -90,6 +90,8 @@ export interface VipMedia {
   tamanho: 'pequeno' | 'grande'
   foco_x: number
   foco_y: number
+  /** prévia grátis: quem não assina vê esta mídia (no máximo uma por modelo) */
+  liberada?: boolean
   created_at: string
 }
 
