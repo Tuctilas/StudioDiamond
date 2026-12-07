@@ -1,43 +1,32 @@
-import { BadgeCheck, Gift, MapPin } from 'lucide-react'
+import { BadgeCheck, Gift } from 'lucide-react'
 
 import { PLANO_SELO } from '#/lib/planos'
 import type { PlanoSlug } from '#/lib/supabase'
-import { fmtBRL } from '#/lib/supabase'
 
-import { IconeWhatsApp } from './IconeWhatsApp'
-import type { Rede } from './redes'
-
-/** Topo do perfil no estilo "Clube": capa, foto redonda, nome, números, preços e contato. */
+/** Topo do perfil no estilo "Clube": capa, foto redonda, nome, números, e presente. */
 export function PerfilTopo({
   nome,
   capa,
   capaVideoUrl,
   plano,
-  local,
-  precos,
   contagem,
-  whatsapp,
   podePresente,
   onPresente,
   verificado,
-  redes,
+  ia,
 }: {
   nome: string
   capa: { url: string; foco_x: number; foco_y: number } | null
   capaVideoUrl: string | null
   plano: { slug: PlanoSlug; nome: string } | null
-  local: string
-  precos: { hora: number | null; duasHoras: number | null; pernoite: string | null }
   contagem: { fotos: number; videos: number; elogios: number }
-  whatsapp: string | null
   podePresente: boolean
   onPresente: () => void
   verificado: boolean
-  /** redes sociais já com link absoluto */
-  redes: Rede[]
+  /** modelo de IA: selo próprio e nunca o de verificado */
+  ia: boolean
 }) {
   const foco = capa ? `${capa.foco_x}% ${capa.foco_y}%` : undefined
-  const temPreco = precos.hora != null || precos.duasHoras != null || !!precos.pernoite
 
   return (
     <section className="overflow-hidden md:rounded-3xl">
@@ -77,40 +66,8 @@ export function PerfilTopo({
           </span>
         </span>
 
-        {/* CONTATO E REDES: bolinhas discretas ao lado da foto, para não roubar a
-            atenção do perfil (no celular o WhatsApp também fica na barra de baixo) */}
+        {/* PRESENTE */}
         <div className="flex min-h-[56px] items-center justify-end gap-2 pt-3">
-          {(whatsapp || redes.length > 0) && (
-            <div className="flex items-center gap-2">
-              {whatsapp && (
-                <a
-                  href={whatsapp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="WhatsApp"
-                  title="WhatsApp"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-noir-950/70 text-emerald-400/70 transition hover:border-emerald-400/40 hover:text-emerald-300"
-                >
-                  <IconeWhatsApp className="h-[18px] w-[18px]" />
-                </a>
-              )}
-              {redes.map((r) => (
-                <a
-                  key={r.nome}
-                  href={r.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={r.nome}
-                  title={r.nome}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-noir-950/70 text-ink/55 transition hover:border-gold-500/40 hover:text-gold-300"
-                >
-                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-                    <path d={r.path} />
-                  </svg>
-                </a>
-              ))}
-            </div>
-          )}
           {podePresente && (
             <button
               type="button"
@@ -126,10 +83,15 @@ export function PerfilTopo({
         <div className="mt-3 flex items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <h1 className="truncate font-display text-3xl text-gold-300 sm:text-4xl">{nome}</h1>
-            {verificado && (
+            {verificado && !ia && (
               <BadgeCheck className="h-5 w-5 shrink-0 text-gold-400" aria-label="Perfil verificado" />
             )}
           </div>
+          {ia && (
+            <span className="shrink-0 rounded-full border border-gold-500/50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-300">
+              Modelo de IA
+            </span>
+          )}
           {plano && (
             <span
               className={`shrink-0 rounded-full bg-gradient-to-r px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider ${PLANO_SELO[plano.slug]}`}
@@ -138,11 +100,10 @@ export function PerfilTopo({
             </span>
           )}
         </div>
-        {local && (
-          <div className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted">
-            <MapPin className="h-4 w-4 shrink-0" />
-            <span className="truncate">{local}</span>
-          </div>
+        {ia && (
+          <p className="mt-1 text-xs text-muted">
+            Personagem criada por inteligência artificial. Todo o conteúdo é gerado por IA.
+          </p>
         )}
 
         {/* NÚMEROS */}
@@ -157,28 +118,6 @@ export function PerfilTopo({
             <b className="text-ink">{contagem.elogios}</b> <span className="text-muted">elogios</span>
           </span>
         </div>
-
-        {/* PREÇOS */}
-        {temPreco && (
-          <div data-testid="perfil-precos" className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-1">
-            {precos.hora != null && (
-              <div className="font-display text-2xl font-semibold text-gold-300">
-                {fmtBRL(precos.hora)} <span className="font-body text-sm font-normal text-ink/60">/ 1h</span>
-              </div>
-            )}
-            {precos.duasHoras != null && (
-              <div className="font-display text-xl text-ink">
-                {fmtBRL(precos.duasHoras)} <span className="font-body text-sm text-ink/60">/ 2h</span>
-              </div>
-            )}
-            {precos.pernoite && (
-              <div className="text-sm text-ink/80">
-                Pernoite: <span className="font-semibold">{precos.pernoite}</span>
-              </div>
-            )}
-          </div>
-        )}
-
       </div>
     </section>
   )

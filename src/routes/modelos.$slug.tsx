@@ -6,26 +6,23 @@ import { EnviarPresente } from '#/components/EnviarPresente'
 import { GaleriaItem } from '#/components/GaleriaItem'
 import { RankingDoadores } from '#/components/RankingDoadores'
 import { LojinhaPerfil } from '#/components/loja/LojinhaPerfil'
-import { BarraContato } from '#/components/perfil/BarraContato'
+import { BarraAcoes } from '#/components/perfil/BarraAcoes'
 import { PerfilAbas } from '#/components/perfil/PerfilAbas'
 import { PerfilTopo } from '#/components/perfil/PerfilTopo'
-import { REDE_PATH, hrefRede } from '#/components/perfil/redes'
-import type { Rede } from '#/components/perfil/redes'
 import { VipArea } from '#/components/VipArea'
-import { cidadePorSlug } from '#/lib/cidades'
 import { planoPorSlug } from '#/lib/planos'
 import { abasDoPerfil, contagemMidias, itensGaleria, podeReceberPresente } from '#/lib/perfil-ui'
 import type { AbaPerfil } from '#/lib/perfil-ui'
 import { getItensDoPerfil } from '#/lib/loja-queries'
 import { getElogiosPublicos, getProfileBySlug } from '#/lib/queries'
-import { GRUPOS_CARAC, waLink } from '#/lib/supabase'
+import { GRUPOS_CARAC } from '#/lib/supabase'
 
 
 export const Route = createFileRoute('/modelos/$slug')({
   loader: async ({ params }) => {
     const perfil = await getProfileBySlug(params.slug)
     if (!perfil) throw notFound()
-    const podeVender = podeReceberPresente(planoPorSlug(perfil.plano)?.slug)
+    const podeVender = !perfil.ia && podeReceberPresente(planoPorSlug(perfil.plano)?.slug)
     const [elogios, itensLoja] = await Promise.all([
       getElogiosPublicos(perfil.id),
       podeVender ? getItensDoPerfil(perfil.id).catch(() => []) : Promise.resolve([]),
@@ -34,11 +31,13 @@ export const Route = createFileRoute('/modelos/$slug')({
   },
   head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: 'Perfil — Studio Diamond' }] }
-    const cidade = loaderData.cidade ? cidadePorSlug(loaderData.cidade) : undefined
-    const titulo = `${loaderData.nome_exibicao}${cidade ? ` — Acompanhante em ${cidade.nome}` : ''} | Studio Diamond`
+    const nome = loaderData.nome_exibicao
+    const titulo = loaderData.ia
+      ? `${nome} — Modelo de IA | Studio Diamond`
+      : `${nome} — Conteúdo exclusivo | Studio Diamond`
     const desc =
       loaderData.bio?.slice(0, 150) ??
-      `Perfil verificado de ${loaderData.nome_exibicao} no Studio Diamond. Fotos reais e contato direto pelo WhatsApp.`
+      `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`
     const capa =
       loaderData.fotos.find((f) => f.is_capa && f.tipo !== 'video') ??
       loaderData.fotos.find((f) => f.tipo !== 'video')
@@ -58,9 +57,6 @@ export const Route = createFileRoute('/modelos/$slug')({
             '@context': 'https://schema.org',
             '@type': 'Person',
             name: loaderData.nome_exibicao,
-            ...(cidade
-              ? { address: { '@type': 'PostalAddress', addressLocality: cidade.nome, addressRegion: cidade.estado } }
-              : {}),
             ...(capa ? { image: capa.url } : {}),
           }),
         },
@@ -81,13 +77,11 @@ export const Route = createFileRoute('/modelos/$slug')({
 
 function Perfil() {
   const p = Route.useLoaderData()
-  const cidade = p.cidade ? cidadePorSlug(p.cidade) : undefined
   const capa =
     p.fotos.find((f) => f.is_capa && f.tipo !== 'video') ??
     p.fotos.find((f) => f.tipo !== 'video')
-  const whats = waLink(p.whatsapp ?? p.telefone, p.nome_exibicao)
   const plano = planoPorSlug(p.plano)
-  const podePresente = podeReceberPresente(plano?.slug)
+  const podePresente = !p.ia && podeReceberPresente(plano?.slug)
   // Mesma regra de quem pode vender (plano ouro+ e perfil ativo — o loader só traz ativos).
   const temLojinha = podePresente && p.itensLoja.length > 0
   const abas = abasDoPerfil({ vipAtivo: p.vip_ativo, vipPreco: p.vip_preco, podePresente, temLojinha })
@@ -116,26 +110,9 @@ function Perfil() {
   if (p.fumante) specs.push(['Fumante', p.fumante])
   if (p.nivel_cultural) specs.push(['Nível cultural', p.nivel_cultural])
   if (p.signo) specs.push(['Signo', p.signo])
-  if (cidade) specs.push(['Cidade', `${cidade.nome} · ${cidade.estado}`])
-  if (p.bairro) specs.push(['Bairro', p.bairro])
   for (const c of p.categorias) specs.push(['Categoria', c.nome])
 
   const tituloFaixa = 'mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-gold-500'
-
-  const redes: Rede[] = (
-    [
-      { nome: 'Instagram', url: p.rede_instagram, path: REDE_PATH.instagram },
-      { nome: 'Twitter / X', url: p.rede_twitter, path: REDE_PATH.twitter },
-      { nome: 'TikTok', url: p.rede_tiktok, path: REDE_PATH.tiktok },
-      { nome: 'Telegram', url: p.rede_telegram, path: REDE_PATH.telegram },
-    ] as Array<{ nome: string; url: string | null; path: string }>
-  )
-    .filter((x): x is Rede => !!x.url)
-    .map((x) => ({ ...x, url: hrefRede(x.url) }))
-
-  const local = [p.bairro, cidade ? `${cidade.nome} · ${cidade.estado}` : null]
-    .filter(Boolean)
-    .join(' — ')
 
   const galeria = itensGaleria(p.fotos, p.capa_video_url)
 
@@ -236,14 +213,11 @@ function Perfil() {
         capa={capa ? { url: capa.url, foco_x: capa.foco_x, foco_y: capa.foco_y } : null}
         capaVideoUrl={p.capa_video_url}
         plano={plano ? { slug: plano.slug, nome: plano.nome } : null}
-        local={local}
-        precos={{ hora: p.preco_hora, duasHoras: p.preco_2h, pernoite: p.preco_pernoite }}
         contagem={{ ...contagemMidias(galeria), elogios: p.elogios.length }}
-        whatsapp={whats || null}
         podePresente={podePresente}
         onPresente={abrirPresentes}
         verificado={p.verificado}
-        redes={redes}
+        ia={p.ia}
       />
 
       <div ref={abasRef} className="mt-6 scroll-mt-[4.5rem] px-4 md:scroll-mt-[5.5rem] md:px-0">
@@ -261,6 +235,7 @@ function Perfil() {
                 vipPreco={p.vip_preco}
                 donoUserId={p.user_id}
                 fotosPublicas={p.fotos}
+                ia={p.ia}
               />
             ),
             sobre,
@@ -283,7 +258,7 @@ function Perfil() {
         />
       </div>
 
-      <BarraContato whatsapp={whats || null} podePresente={podePresente} onPresente={abrirPresentes} />
+      <BarraAcoes podePresente={podePresente} onPresente={abrirPresentes} />
     </div>
   )
 }

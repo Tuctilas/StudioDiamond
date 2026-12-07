@@ -10,14 +10,11 @@ const base: Props = {
   capa: null,
   capaVideoUrl: null,
   plano: null,
-  local: 'Jardins · São Paulo',
-  precos: { hora: null, duasHoras: null, pernoite: null },
   contagem: { fotos: 0, videos: 0, elogios: 0 },
-  whatsapp: 'https://wa.me/5511999999999',
   podePresente: true,
   onPresente: () => {},
   verificado: false,
-  redes: [],
+  ia: false,
 }
 
 afterEach(() => cleanup())
@@ -36,23 +33,13 @@ describe('PerfilTopo', () => {
     expect(h1.parentElement?.className).toContain('min-w-0')
   })
 
-  it('mostra números e preços reais', () => {
-    render(
-      <PerfilTopo
-        {...base}
-        contagem={{ fotos: 12, videos: 3, elogios: 7 }}
-        precos={{ hora: 800, duasHoras: 1400, pernoite: 'R$ 3.000' }}
-      />,
-    )
+  it('mostra números e não mostra preços', () => {
+    render(<PerfilTopo {...base} contagem={{ fotos: 12, videos: 3, elogios: 7 }} />)
     const numeros = screen.getByTestId('perfil-numeros').textContent
     expect(numeros).toContain('12 fotos')
     expect(numeros).toContain('3 vídeos')
     expect(numeros).toContain('7 elogios')
-    const precos = screen.getByTestId('perfil-precos').textContent
-    expect(precos).toContain('R$ 800')
-    expect(precos).toContain('/ 1h')
-    expect(precos).toContain('R$ 1.400')
-    expect(precos).toContain('Pernoite')
+    expect(screen.queryByTestId('perfil-precos')).toBeNull()
   })
 
   it('sem presente não mostra o botão Enviar presente', () => {
@@ -68,28 +55,24 @@ describe('PerfilTopo', () => {
     expect(screen.getByLabelText('Perfil verificado')).toBeTruthy()
   })
 
-  it('WhatsApp e redes viram bolinhas discretas só com o ícone, lado a lado', () => {
-    render(
-      <PerfilTopo
-        {...base}
-        redes={[
-          { nome: 'Instagram', url: 'https://instagram.com/valentina', path: 'M0 0' },
-          { nome: 'Telegram', url: 'https://t.me/valentina', path: 'M0 0' },
-        ]}
-      />,
-    )
-    expect(screen.queryByText(/Falar no WhatsApp/)).toBeNull()
-    const whats = screen.getByRole('link', { name: 'WhatsApp' })
-    expect(whats.getAttribute('href')).toBe('https://wa.me/5511999999999')
-    expect(whats.className).toContain('rounded-full')
-    const insta = screen.getByRole('link', { name: 'Instagram' })
-    expect(insta.getAttribute('href')).toBe('https://instagram.com/valentina')
-    expect(insta.parentElement).toBe(whats.parentElement)
-    expect(screen.getByRole('link', { name: 'Telegram' })).toBeTruthy()
+  it('não mostra WhatsApp nem redes: nenhum link no topo', () => {
+    render(<PerfilTopo {...base} />)
+    expect(screen.queryByRole('link', { name: 'WhatsApp' })).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 
-  it('sem WhatsApp e sem redes não mostra bolinha nenhuma', () => {
-    render(<PerfilTopo {...base} whatsapp={null} />)
-    expect(screen.queryByRole('link')).toBeNull()
+  it('modelo de IA mostra o selo e a frase, e nunca o verificado', () => {
+    render(<PerfilTopo {...base} ia verificado />)
+    expect(screen.getByText('Modelo de IA')).toBeTruthy()
+    expect(
+      screen.getByText('Personagem criada por inteligência artificial. Todo o conteúdo é gerado por IA.'),
+    ).toBeTruthy()
+    expect(screen.queryByLabelText('Perfil verificado')).toBeNull()
+  })
+
+  it('sem ia não mostra selo nem frase de IA', () => {
+    render(<PerfilTopo {...base} />)
+    expect(screen.queryByText('Modelo de IA')).toBeNull()
+    expect(screen.queryByText(/criada por inteligência artificial/)).toBeNull()
   })
 })

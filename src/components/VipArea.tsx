@@ -19,6 +19,7 @@ export function VipArea({
   vipPreco,
   donoUserId,
   fotosPublicas = [],
+  ia = false,
 }: {
   profileId: string
   nome: string
@@ -27,6 +28,8 @@ export function VipArea({
   donoUserId: string | null
   /** fotos públicas do perfil, usadas desfocadas na prévia do VIP */
   fotosPublicas?: Array<{ url: string; tipo: 'image' | 'video' }>
+  /** modelo de IA: avisa que o conteúdo é gerado por IA junto do botão de assinar */
+  ia?: boolean
 }) {
   const { user, isAdmin } = useAuth()
   const [total, setTotal] = useState(0)
@@ -263,6 +266,7 @@ export function VipArea({
               <p className="mt-1 text-sm text-muted">
                 Acesso por 30 dias a todo o conteúdo VIP de {nome}.
               </p>
+              {ia && <p className="mt-4 text-xs text-muted">Conteúdo gerado por IA.</p>}
               <button
                 onClick={iniciarAssinatura}
                 className="mt-5 min-h-[50px] w-full rounded-2xl bg-gradient-to-r from-gold-300 to-gold-600 px-7 font-semibold text-noir-950 transition hover:brightness-110 sm:w-auto"
