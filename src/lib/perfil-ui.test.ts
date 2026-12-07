@@ -4,10 +4,8 @@ import {
   abasDoPerfil,
   contagemMidias,
   destinoConta,
-  estaDisponivel,
   fundoDaRota,
   itensGaleria,
-  mostrarCardAnuncie,
   podeReceberPresente,
   previasVip,
 } from './perfil-ui'
@@ -98,35 +96,6 @@ describe('itensGaleria', () => {
   })
 })
 
-describe('mostrarCardAnuncie', () => {
-  it('aparece quando há poucos perfis (1 a 11)', () => {
-    expect(mostrarCardAnuncie(1)).toBe(true)
-    expect(mostrarCardAnuncie(11)).toBe(true)
-  })
-
-  it('some com a grade cheia (12+) e sem perfis (o aviso de vazio já existe)', () => {
-    expect(mostrarCardAnuncie(12)).toBe(false)
-    expect(mostrarCardAnuncie(0)).toBe(false)
-  })
-})
-
-describe('estaDisponivel', () => {
-  const agora = new Date('2026-12-05T20:00:00Z')
-
-  it('mostra disponível enquanto o horário marcado ainda não passou', () => {
-    expect(estaDisponivel('2026-12-05T22:00:00Z', agora)).toBe(true)
-  })
-
-  it('some quando o horário já passou', () => {
-    expect(estaDisponivel('2026-12-05T19:59:00Z', agora)).toBe(false)
-  })
-
-  it('não mostra sem horário marcado (ou coluna ainda inexistente)', () => {
-    expect(estaDisponivel(null, agora)).toBe(false)
-    expect(estaDisponivel(undefined, agora)).toBe(false)
-  })
-})
-
 describe('previasVip', () => {
   const fotos = [
     { url: 'a.jpg', tipo: 'image' as const },
@@ -155,14 +124,14 @@ describe('previasVip', () => {
 
 describe('fundoDaRota', () => {
   it('no perfil de uma modelo o fundo é só cortina e escuro', () => {
-    expect(fundoDaRota('/acompanhantes/maria-luiza')).toBe('perfil')
-    expect(fundoDaRota('/acompanhantes/maria-luiza/')).toBe('perfil')
+    expect(fundoDaRota('/modelos/maria-luiza')).toBe('perfil')
+    expect(fundoDaRota('/modelos/maria-luiza/')).toBe('perfil')
   })
 
-  it('no resto do site continua o palco (inclusive a lista de acompanhantes)', () => {
+  it('no resto do site continua o palco (inclusive a lista de modelos)', () => {
     expect(fundoDaRota('/')).toBe('palco')
-    expect(fundoDaRota('/acompanhantes')).toBe('palco')
-    expect(fundoDaRota('/acompanhantes/')).toBe('palco')
+    expect(fundoDaRota('/modelos')).toBe('palco')
+    expect(fundoDaRota('/modelos/')).toBe('palco')
     expect(fundoDaRota('/cidade/sao-paulo')).toBe('palco')
   })
 })

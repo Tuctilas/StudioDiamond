@@ -47,17 +47,6 @@ export function podeReceberPresente(planoSlug: string | null | undefined): boole
   return planoSlug === 'ouro' || planoSlug === 'diamante' || planoSlug === 'ruby'
 }
 
-/** Card "Seu perfil aqui" no fim da grade: só com poucos perfis (sem perfis já há aviso próprio). */
-export function mostrarCardAnuncie(total: number): boolean {
-  return total > 0 && total < 12
-}
-
-/** "Disponível agora": a modelo marca no painel e o selo vale até `disponivel_ate`. */
-export function estaDisponivel(disponivelAte: string | null | undefined, agora: Date): boolean {
-  if (!disponivelAte) return false
-  return new Date(disponivelAte).getTime() > agora.getTime()
-}
-
 /** Quadros desfocados da prévia VIP. O conteúdo VIP é privado (nunca sai do bucket
  *  sem assinatura), então a prévia usa as fotos públicas do perfil, desfocadas. */
 export function previasVip(
@@ -76,5 +65,5 @@ export function previasVip(
 /** Qual fundo usar: no perfil de uma modelo só as cortinas, bem escuro, para ela
  *  aparecer; no resto do site o palco completo. */
 export function fundoDaRota(pathname: string): 'palco' | 'perfil' {
-  return /^\/acompanhantes\/[^/]+\/?$/.test(pathname) ? 'perfil' : 'palco'
+  return /^\/modelos\/[^/]+\/?$/.test(pathname) ? 'perfil' : 'palco'
 }
