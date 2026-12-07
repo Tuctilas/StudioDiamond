@@ -4,7 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { slugify } from '#/lib/slug'
 import { supabase } from '#/lib/supabase'
 import type { Caracteristica, Category, Fetiche } from '#/lib/supabase'
-import { GRUPOS_CARAC } from '#/lib/supabase'
+import { GRUPOS_CARAC, SLUGS_OCULTOS } from '#/lib/supabase'
 import { useAuth } from '#/lib/useAuth'
 import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_authenticated/painel/perfil')({
 
 // Opções fixas para os selects do perfil físico
 const OPCOES = {
-  biotipo: ['Magra', 'Falsa magra', 'Curvilínea', 'Plus size', 'Fitness', 'Atlética'],
+  biotipo: ['Magra', 'Falsa magra', 'Curvilínea', 'Plus size', 'Fitness', 'Atlética', 'Mignon', 'Esguia'],
   seios: ['Naturais', 'Silicone'],
   cabelo: ['Loiros', 'Morenos', 'Castanhos', 'Ruivos', 'Pretos', 'Coloridos'],
   simNao: ['Sim', 'Não'],
@@ -63,6 +63,8 @@ function EditarPerfil() {
   const [aceites, setAceites] = useState({ maioridade: false, direitos: false, termos: false, imagem: false })
   const [termosEm, setTermosEm] = useState<string | null>(null)
   const [verificado, setVerificado] = useState(false)
+  // user_id do perfil carregado: preenchido = conta real; nulo = modelo criada pelo admin.
+  const [donoConta, setDonoConta] = useState<string | null>(null)
   const [upMsg, setUpMsg] = useState('')
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
@@ -76,8 +78,8 @@ function EditarPerfil() {
         supabase.from('caracteristicas').select('*').order('grupo').order('ordem'),
       ])
       setCats(c ?? [])
-      setFets(f ?? [])
-      setCaracs((ca ?? []) as Caracteristica[])
+      setFets((f ?? []).filter((x: Fetiche) => !SLUGS_OCULTOS.has(x.slug)))
+      setCaracs(((ca ?? []) as Caracteristica[]).filter((x) => !SLUGS_OCULTOS.has(x.slug)))
     }
   }, [])
 
@@ -90,6 +92,7 @@ function EditarPerfil() {
     setIa(false)
     setTermosEm(null)
     setVerificado(false)
+    setDonoConta(null)
     setAceites({ maioridade: false, direitos: false, termos: false, imagem: false })
     setMinhasCats(new Set())
     setMeusFets(new Set())
@@ -134,8 +137,10 @@ function EditarPerfil() {
         setIa(Boolean(data.ia))
         setTermosEm(data.termos_aceitos_em ?? null)
         setVerificado(Boolean(data.verificado))
-        // Modelo do admin: ele responde por ela, então os aceites já vêm marcados.
-        if (data.termos_aceitos_em || modeloId) {
+        setDonoConta(data.user_id ?? null)
+        // Modelo do admin (sem conta): ele responde por ela, então os aceites já vêm marcados.
+        // Conta real nunca recebe aceite falso: só vale o que ela mesma aceitou.
+        if (data.termos_aceitos_em || (modeloId && !data.user_id)) {
           setAceites({ maioridade: true, direitos: true, termos: true, imagem: true })
         }
         setMinhasCats(new Set((data.profile_categories ?? []).map((pc: any) => pc.category_id)))
@@ -220,9 +225,13 @@ function EditarPerfil() {
       setMsg('A idade precisa ser 18 ou mais.')
       return
     }
+    // Admin editando a conta de uma modelo real: os termos são dela, não dele.
+    const contaDeOutra = Boolean(modeloId && donoConta)
     const todosAceites = aceites.maioridade && aceites.direitos && aceites.termos && aceites.imagem
-    if (!todosAceites) {
-      setMsg('Para publicar, confirme as quatro declarações em "Verificação e Termos".')
+    if (!contaDeOutra && !todosAceites) {
+      setMsg(
+        `Para publicar, confirme as quatro declarações em "${modeloId ? 'Termos' : 'Verificação e Termos'}".`,
+      )
       return
     }
     setBusy(true)
@@ -252,7 +261,7 @@ function EditarPerfil() {
       nivel_cultural: t(form.nivel_cultural),
       bio: t(form.bio),
       observacoes: t(form.observacoes),
-      termos_aceitos_em,
+      ...(contaDeOutra ? {} : { termos_aceitos_em }),
       ...(isAdmin ? { ia } : {}),
     }
     try {
@@ -273,7 +282,7 @@ function EditarPerfil() {
           { onConflict: 'profile_id' },
         )
       }
-      setTermosEm(data.termos_aceitos_em ?? termos_aceitos_em)
+      setTermosEm(data.termos_aceitos_em ?? (contaDeOutra ? null : termos_aceitos_em))
       setForm((f) => ({ ...f, slug: data.slug }))
       // regrava os conjuntos N:N
       await regravar('profile_categories', 'category_id', data.id, minhasCats)
@@ -444,7 +453,7 @@ function EditarPerfil() {
               {...campo('bio')}
               rows={5}
               className={input}
-              placeholder="Conte sobre você, seu atendimento, sua disponibilidade…"
+              placeholder="Conte sobre você, seu estilo e o que tem no seu conteúdo…"
             />
           </Campo>
           <Campo label="Observações / regras (opcional)">
@@ -452,7 +461,7 @@ function EditarPerfil() {
               {...campo('observacoes')}
               rows={3}
               className={input}
-              placeholder="Ex: Não atende números confidenciais. Agende com antecedência."
+              placeholder="Ex: Conteúdo novo toda semana no VIP."
             />
           </Campo>
         </Secao>
@@ -595,6 +604,9 @@ function SelectOpc({
   return (
     <select value={campo.value} onChange={campo.onChange} className={className}>
       <option value="">—</option>
+      {campo.value && !opcoes.includes(campo.value) && (
+        <option value={campo.value}>{campo.value}</option>
+      )}
       {opcoes.map((o) => (
         <option key={o} value={o}>
           {o}

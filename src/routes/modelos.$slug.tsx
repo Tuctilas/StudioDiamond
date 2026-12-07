@@ -37,7 +37,9 @@ export const Route = createFileRoute('/modelos/$slug')({
       : `${nome} — Conteúdo exclusivo | Studio Diamond`
     const desc =
       loaderData.bio?.slice(0, 150) ??
-      `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`
+      (loaderData.ia
+        ? `Conteúdo de ${nome}, modelo de IA, no Studio Diamond: fotos e VIP.`
+        : `Conteúdo exclusivo de ${nome} no Studio Diamond: fotos, VIP, presentes e lojinha.`)
     const capa =
       loaderData.fotos.find((f) => f.is_capa && f.tipo !== 'video') ??
       loaderData.fotos.find((f) => f.tipo !== 'video')
@@ -50,23 +52,26 @@ export const Route = createFileRoute('/modelos/$slug')({
         { property: 'og:type', content: 'profile' },
         ...(capa ? [{ property: 'og:image', content: capa.url }] : []),
       ],
-      scripts: [
-        {
-          type: 'application/ld+json',
-          children: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@type': 'Person',
-            name: loaderData.nome_exibicao,
-            ...(capa ? { image: capa.url } : {}),
-          }),
-        },
-      ],
+      // Personagem de IA não é uma pessoa: sem JSON-LD Person.
+      scripts: loaderData.ia
+        ? []
+        : [
+            {
+              type: 'application/ld+json',
+              children: JSON.stringify({
+                '@context': 'https://schema.org',
+                '@type': 'Person',
+                name: loaderData.nome_exibicao,
+                ...(capa ? { image: capa.url } : {}),
+              }),
+            },
+          ],
     }
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-2xl px-5 py-24 text-center">
       <h1 className="font-display text-3xl">Perfil não encontrado</h1>
-      <p className="mt-3 text-muted">Este anúncio não existe ou foi pausado.</p>
+      <p className="mt-3 text-muted">Este perfil não existe ou foi pausado.</p>
       <Link to="/" className="mt-6 inline-block text-gold-400 underline">
         Ver todas as modelos
       </Link>

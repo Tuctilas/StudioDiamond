@@ -14,7 +14,7 @@ function Privacidade() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-12 text-sm leading-relaxed text-muted">
       <h1 className="font-display text-3xl text-ink">Política de Privacidade</h1>
-      <p className="mt-2 text-xs text-muted">Última atualização: junho de 2026.</p>
+      <p className="mt-2 text-xs text-muted">Última atualização: dezembro de 2026.</p>
       <p className="mt-4">
         Esta Política explica como o Studio Diamond (“plataforma”) coleta, usa, compartilha e protege
         dados pessoais, em conformidade com a <b>Lei Geral de Proteção de Dados — LGPD (Lei nº

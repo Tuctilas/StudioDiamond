@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, createFileRoute, useNavigate } from '@tanstack/react-router'
 
-import { cidadePorSlug } from '#/lib/cidades'
 import { PLANOS } from '#/lib/planos'
 import { slugify } from '#/lib/slug'
 import { supabase } from '#/lib/supabase'
@@ -196,7 +195,6 @@ function Moderacao() {
 
       <div className="mt-6 space-y-3">
         {lista.map((p) => {
-          const cidade = p.cidade ? cidadePorSlug(p.cidade) : undefined
           return (
             <div
               key={p.id}
@@ -214,8 +212,7 @@ function Moderacao() {
                   {p.destaque && <span className="ml-2 text-xs text-gold-400">⭐ destaque</span>}
                 </div>
                 <div className="text-xs text-muted">
-                  /{p.slug} · {cidade ? `${cidade.nome} · ${cidade.estado}` : 'sem cidade'} ·{' '}
-                  {p.idade ? `${p.idade} anos` : 'sem idade'} ·{' '}
+                  /{p.slug} · {p.idade ? `${p.idade} anos` : 'sem idade'} ·{' '}
                   {new Date(p.created_at).toLocaleDateString('pt-BR')}
                 </div>
               </div>

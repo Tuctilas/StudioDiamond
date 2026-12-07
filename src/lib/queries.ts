@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { SLUGS_OCULTOS, supabase } from './supabase'
 import type {
   Caracteristica,
   Category,
@@ -105,10 +105,10 @@ export async function getProfileBySlug(slug: string): Promise<PerfilCompleto | n
     .filter(Boolean)
   const fetiches = ((data as any).profile_fetiches ?? [])
     .map((pf: any) => pf.fetiches)
-    .filter(Boolean)
+    .filter((f: any) => f && !SLUGS_OCULTOS.has(f.slug))
   const caracteristicas: Caracteristica[] = ((data as any).profile_caracteristicas ?? [])
     .map((pc: any) => pc.caracteristicas)
-    .filter(Boolean)
+    .filter((c: any) => c && !SLUGS_OCULTOS.has(c.slug))
     .sort((a: Caracteristica, b: Caracteristica) => a.ordem - b.ordem)
   return { ...(data as any), fotos, categorias, fetiches, caracteristicas }
 }
@@ -120,7 +120,7 @@ export async function getCategories(): Promise<Category[]> {
 
 export async function getFetiches(): Promise<Fetiche[]> {
   const { data } = await supabase.from('fetiches').select('*').order('nome')
-  return data ?? []
+  return (data ?? []).filter((f) => !SLUGS_OCULTOS.has(f.slug))
 }
 
 export async function getCaracteristicas(): Promise<Caracteristica[]> {
@@ -129,7 +129,7 @@ export async function getCaracteristicas(): Promise<Caracteristica[]> {
     .select('*')
     .order('grupo')
     .order('ordem')
-  return (data ?? []) as Caracteristica[]
+  return ((data ?? []) as Caracteristica[]).filter((c) => !SLUGS_OCULTOS.has(c.slug))
 }
 
 /** Elogios aprovados (view pública, sem e-mail). Opcionalmente de uma modelo. */

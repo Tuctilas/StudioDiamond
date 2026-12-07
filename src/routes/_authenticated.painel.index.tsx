@@ -121,8 +121,8 @@ function Dashboard() {
       <div className="rounded-2xl border border-line bg-noir-900 p-10 text-center">
         <h1 className="font-display text-2xl">Bem-vinda ao Studio Diamond!</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
-          Seu anúncio ainda não existe. Monte seu perfil com fotos, valores e
-          contato — depois da aprovação ele aparece para todo o Brasil.
+          Seu anúncio ainda não existe. Monte seu perfil com fotos e
+          conteúdo — depois da aprovação ele aparece para todo o Brasil.
         </p>
         <Link
           to="/painel/perfil"
@@ -170,7 +170,7 @@ function Dashboard() {
         >
           <div className="text-2xl">📝</div>
           <div className="mt-2 font-display text-lg">Editar perfil</div>
-          <div className="mt-1 text-xs text-muted">Dados, valores, contato e categorias.</div>
+          <div className="mt-1 text-xs text-muted">Dados, categorias e fetiches.</div>
         </Link>
         <Link
           to="/painel/fotos"

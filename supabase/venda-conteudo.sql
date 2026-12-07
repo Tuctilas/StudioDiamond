@@ -115,3 +115,38 @@ end $$;
 --    identificadas no site e só com venda de VIP.
 alter table public.profiles
   add column if not exists ia boolean not null default false;
+
+-- 5) protect_profile: só o admin liga/desliga "modelo de IA"
+--    (Base = versão de plano-fundadora.sql; adiciona a trava de 'ia'.)
+create or replace function public.protect_profile()
+returns trigger language plpgsql as $$
+begin
+  if auth.uid() is not null and not public.has_role(auth.uid(),'admin') then
+    if tg_op = 'INSERT' then
+      new.status := 'pending';
+      new.destaque := false;
+      new.plano := null;
+      new.plano_expira := null;
+      new.verificado := false;
+      new.fundadora := false;
+      new.ia := false;
+    else
+      if new.status = 'active' and old.status <> 'active' then
+        new.status := old.status;            -- só o admin ativa
+      end if;
+      new.destaque := old.destaque;          -- só o admin destaca
+      new.plano := old.plano;                -- só o admin/servidor define plano
+      new.plano_expira := old.plano_expira;
+      new.verificado := old.verificado;      -- só o admin verifica
+      new.fundadora := old.fundadora;        -- só o servidor crava fundadora
+      new.ia := old.ia;                      -- só o admin liga/desliga modelo de IA
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- 6) Textos do catálogo de características: sem "acompanhante" em nome visível.
+--    (As tags 'mininha' e 'fantasia-colegial' não têm flag de ativo; o front as
+--    oculta por slug em SLUGS_OCULTOS — nenhuma linha é apagada.)
+update public.caracteristicas set nome = 'Luxo'
+  where grupo = 'persona' and slug = 'acompanhante-luxo';

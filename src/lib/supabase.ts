@@ -169,14 +169,12 @@ export interface Caracteristica {
 /** Rótulos legíveis de cada grupo de características. */
 export const GRUPOS_CARAC: Array<{ grupo: GrupoCaracteristica; titulo: string }> = [
   { grupo: 'persona', titulo: 'Estilo / Persona' },
-  { grupo: 'servico', titulo: 'Serviços / Atendimento' },
   { grupo: 'conteudo', titulo: 'Conteúdo digital' },
-  { grupo: 'local', titulo: 'Onde atende' },
-  { grupo: 'disponibilidade', titulo: 'Disponível para' },
-  { grupo: 'cliente', titulo: 'Atende' },
   { grupo: 'idioma', titulo: 'Idiomas' },
-  { grupo: 'regra', titulo: 'Observações / Regras' },
 ]
+
+/** Tags que nunca aparecem no site (nem no perfil público, nem no formulário, nem nos filtros). */
+export const SLUGS_OCULTOS = new Set(['mininha', 'fantasia-colegial'])
 
 export type ElogioStatus = 'pending' | 'approved' | 'rejected'
 

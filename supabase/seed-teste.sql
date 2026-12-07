@@ -5,6 +5,7 @@
 --  docs/modelos-ia.md (este seed usa exatamente aqueles dados).
 --  As fotos picsum.photos são só provisórias, até o admin subir as
 --  imagens reais pelo painel.
+--  Rode depois de venda-conteudo.sql (coluna `ia`).
 --  Idempotente (slugs fixos). Para remover, veja o bloco no final.
 --
 --  Sem login (user_id nulo), ia = true, verificado = false.
@@ -18,6 +19,11 @@
 -- ============================================================
 
 alter table public.profiles disable trigger trg_protect_profile;
+
+-- Remove os modelos de teste do seed antigo (perfis falsos "verificados",
+-- slugs teste-*). Fotos, categorias, fetiches, mídia VIP etc. caem em cascata
+-- (FKs on delete cascade em profiles).
+delete from public.profiles where user_id is null and slug like 'teste-%';
 
 insert into public.profiles
   (slug, nome_exibicao, idade, signo, altura, biotipo, cabelo, olhos, bio,
@@ -105,6 +111,8 @@ where p.ia and p.user_id is null
 
 -- ============================================================
 --  PARA REMOVER AS MODELOS DE TESTE depois (rode só este bloco):
+--    delete from public.profiles
+--    where user_id is null and slug like 'teste-%';
 --    delete from public.profiles
 --    where ia and user_id is null
 --      and slug in ('marina-duarte','juliana-prado','bianca-lacerda','larissa-moura',

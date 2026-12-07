@@ -61,7 +61,7 @@ export function ElogiosModelo({
     <section>
       <h2 className="font-display text-3xl">Elogios sobre {nome} ✨</h2>
       <p className="mt-1 max-w-2xl text-sm text-muted">
-        Viveu um momento especial com {nome}? Registre seu elogio. Este não é um canal de contato —
+        Curtiu o conteúdo de {nome}? Deixe seu elogio. Este não é um canal de contato —
         ela não responde por aqui; publicamos apenas mensagens respeitosas, após curadoria.
       </p>
 
@@ -112,7 +112,7 @@ export function ElogiosModelo({
             onChange={(e) => set('mensagem', e.target.value)}
             rows={5}
             className={input}
-            placeholder={`Conte o que tornou seu encontro com ${nome} inesquecível…`}
+            placeholder={`Conte o que você mais curtiu no conteúdo de ${nome}…`}
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <input
