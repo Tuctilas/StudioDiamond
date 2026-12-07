@@ -411,11 +411,11 @@ const { data, error } = await supabase
 **Files:**
 - Modify (reescrever): `supabase/seed-teste.sql`
 
-- [ ] **Step 1:** 8 **modelos de IA** `teste-*` (Marina, Juliana, Bianca, Larissa, Sabrina, Carol, Helena, Yasmin), `user_id` nulo, `ia true`, idades 21–29, bio curta que deixa claro que é personagem de IA (ex.: "Personagem de IA do Studio. Ensaios exclusivos no VIP."), `status 'active'`, planos variados mas todos que vendem (`ruby`, `diamante`, `ouro`), `verificado false`, duas com `destaque`, `vip_ativo true` e `vip_preco` entre 39 e 99, `termos_aceitos_em now()`. **Sem** `cidade`, `bairro`, `telefone`, `whatsapp`, `preco_*`, `rede_*`. Mesmo esquema do seed atual: `disable trigger trg_protect_profile` só durante o insert, `on conflict (slug) do nothing`.
+- [ ] **Step 1:** as 8 **modelos de IA** da ficha `docs/modelos-ia.md` — use de lá, sem mudar nada, o `slug`, o nome (`nome_exibicao`), `idade`, `signo`, `altura` (texto, ex. `'1,70'`), `biotipo`, `cabelo`, `olhos`, `bio`, `plano`, `destaque`, `vip_preco` e a categoria. Todas com `user_id` nulo, `ia true`, `status 'active'`, `verificado false`, `vip_ativo true`, `termos_aceitos_em now()`. Confira os nomes das colunas (`signo`, `biotipo`, `cabelo`, `olhos`) em `supabase/atributos.sql`/`schema.sql` antes. **Sem** `cidade`, `bairro`, `telefone`, `whatsapp`, `preco_*`, `rede_*`. Mesmo esquema do seed atual: `disable trigger trg_protect_profile` só durante o insert, `on conflict (slug) do nothing`.
 - [ ] **Step 2:** fotos: capa + 5 fotos de galeria por modelo com `https://picsum.photos/seed/<slug>-<n>/600/800` (só onde ainda não há foto). Categorias como no seed atual.
 - [ ] **Step 3:** VIP: 4 linhas em `vip_media` por modelo apontando para `<profile id>/exemplo-<n>.jpg` (conteúdo de verdade sobe pelo painel; a prévia desfocada usa as fotos públicas). Confira as colunas obrigatórias de `vip_media` em `supabase/vip.sql` antes.
 - [ ] **Step 4:** lojinha: **nenhum item** (modelos de IA vendem só VIP). Não crie presentes nem itens.
-- [ ] **Step 5:** bloco final comentado para apagar: `delete from public.profiles where slug like 'teste-%';`.
+- [ ] **Step 5:** bloco final comentado para apagar: `delete from public.profiles where ia and user_id is null and slug in ('marina-duarte','juliana-prado','bianca-lacerda','larissa-moura','sabrina-reis','carol-vasques','helena-kato','yasmin-alves');`. No topo do arquivo, comentário dizendo que as fichas e os textos para gerar as imagens estão em `docs/modelos-ia.md`, e que as fotos `picsum` são só provisórias até o admin subir as imagens pelo painel.
 - [ ] **Step 6: Commit** — `chore(sql): seed de modelos de teste para venda de conteúdo`
 
 ---
