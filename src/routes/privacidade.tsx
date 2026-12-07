@@ -18,8 +18,8 @@ function Privacidade() {
       <p className="mt-4">
         Esta Política explica como o Studio Diamond (“plataforma”) coleta, usa, compartilha e protege
         dados pessoais, em conformidade com a <b>Lei Geral de Proteção de Dados — LGPD (Lei nº
-        13.709/2018)</b>. O Studio Diamond é uma plataforma de anúncios para pessoas maiores de 18
-        anos; não somos agência e não intermediamos encontros.
+        13.709/2018)</b>. O Studio Diamond é uma plataforma de venda de conteúdo digital de modelos
+        maiores de 18 anos, administrada pelo Studio Diamond.
       </p>
 
       <h2 className="mt-8 font-display text-xl text-ink">1. Dados que coletamos</h2>
@@ -28,10 +28,11 @@ function Privacidade() {
       <p className="mt-2"><b>De clientes (assinantes):</b> e-mail e senha de acesso; e, ao assinar conteúdo, nome
         completo, CPF e data de nascimento, necessários para emitir a cobrança (Pix) e confirmar a
         maioridade; histórico de assinaturas e pagamentos.</p>
-      <p className="mt-2"><b>De anunciantes (modelos):</b> e-mail e senha; dados do perfil (nome de exibição,
-        características, valores, contato, fotos e vídeos); documento de identidade e vídeo de
-        verificação (armazenados em área restrita, visíveis apenas à moderação); chave Pix e dados
-        para recebimento; aceite dos Termos com data e hora.</p>
+      <p className="mt-2"><b>De modelos:</b> dados do perfil (nome de exibição, características, fotos e
+        vídeos); documento de identidade e vídeo de verificação (armazenados em área restrita,
+        visíveis apenas à moderação); chave Pix e dados para recebimento de repasses; e, para contas
+        de modelo que acessam o painel, e-mail, senha e aceite dos Termos com data e hora. Perfis de
+        personagens de inteligência artificial não envolvem dados pessoais de modelos.</p>
 
       <h2 className="mt-8 font-display text-xl text-ink">2. Para que usamos e bases legais</h2>
       <p className="mt-2">
@@ -58,7 +59,7 @@ function Privacidade() {
       <h2 className="mt-8 font-display text-xl text-ink">4. Verificação de idade e conteúdo adulto</h2>
       <p className="mt-2">
         O acesso é restrito a maiores de 18 anos. A maioridade é confirmada na entrada do site e
-        novamente no momento da assinatura de conteúdo, pela data de nascimento. Anunciantes passam
+        novamente no momento da assinatura de conteúdo, pela data de nascimento. As modelos humanas passam
         por verificação de identidade com documento e vídeo.
       </p>
 
@@ -86,7 +87,7 @@ function Privacidade() {
       <p className="mt-2">
         Você pode solicitar: confirmação e acesso aos seus dados; correção; anonimização, bloqueio ou
         eliminação de dados desnecessários; portabilidade; informação sobre compartilhamentos; e
-        revogação do consentimento. Anunciantes e clientes também podem editar ou excluir a própria
+        revogação do consentimento. Clientes e modelos também podem editar ou excluir a própria
         conta pelo painel.
       </p>
 

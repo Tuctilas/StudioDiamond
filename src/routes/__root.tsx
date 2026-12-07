@@ -28,7 +28,7 @@ export const Route = createRootRoute({
       {
         name: 'description',
         content:
-          'Studio Diamond — as acompanhantes mais desejadas do Brasil. Perfis verificados, fotos reais e contato direto e discreto pelo WhatsApp. Anúncios para maiores de 18.',
+          'Studio Diamond — conteúdo exclusivo das modelos mais desejadas do Brasil. Assine o VIP, envie presentes e conheça a lojinha, com discrição. Conteúdo para maiores de 18.',
       },
       { name: 'rating', content: 'adult' },
     ],

@@ -230,13 +230,12 @@ function Home() {
       {/* SEO institucional */}
       <section className="mx-auto mt-16 max-w-3xl text-center text-sm leading-relaxed text-muted">
         <h2 className="font-display text-2xl text-ink">
-          Modelos verificadas em todas as capitais
+          Conteúdo exclusivo das modelos do Studio Diamond
         </h2>
         <p className="mt-3">
-          O Studio Diamond reúne anunciantes independentes e verificadas nas principais capitais do
-          Brasil. Cada perfil tem fotos reais, características, valores e contato direto pelo
-          WhatsApp — sem intermediários. Todas as anunciantes confirmam ser maiores de 18 anos e
-          podem remover o anúncio a qualquer momento.
+          O Studio Diamond reúne modelos e seus conteúdos exclusivos. Assine o VIP de quem você
+          gosta, envie presentes e conheça a lojinha. Tudo é administrado pelo Studio, em um
+          ambiente discreto e restrito a maiores de 18 anos.
         </p>
       </section>
     </div>

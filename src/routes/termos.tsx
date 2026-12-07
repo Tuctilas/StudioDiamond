@@ -7,7 +7,7 @@ export const Route = createFileRoute('/termos')({
       {
         name: 'description',
         content:
-          'Termos de uso do Studio Diamond: plataforma de anúncios, verificação de anunciantes, direitos de imagem, responsabilidade e regras de conteúdo.',
+          'Termos de uso do Studio Diamond: plataforma de venda de conteúdo digital de modelos maiores de 18 anos, assinaturas VIP, presentes, lojinha, direitos de imagem e regras de conteúdo.',
       },
     ],
   }),
@@ -34,108 +34,88 @@ function Termos() {
         <a href="/privacidade" className="text-gold-400 underline">
           Política de Privacidade
         </a>
-        . Se não concordar, não utilize a plataforma. Anunciantes e clientes aceitam estes Termos de
-        forma expressa no cadastro, com registro de data e hora, o que tem plena validade jurídica
-        (art. 10, §2º, da MP 2.200-2/2001 e art. 219 do Código Civil).
+        . Se não concordar, não utilize a plataforma. Os clientes aceitam estes Termos de forma
+        expressa no cadastro, com registro de data e hora, o que tem plena validade jurídica (art.
+        10, §2º, da MP 2.200-2/2001 e art. 219 do Código Civil).
       </p>
 
       <Item titulo="1. Definições">
         <ul className="ml-5 list-disc space-y-1">
-          <li><b>Plataforma / site:</b> o Studio Diamond, mero espaço de hospedagem de anúncios.</li>
-          <li><b>Anunciante:</b> pessoa maior de 18 anos, autônoma e independente, que contrata espaço para publicar seu anúncio.</li>
-          <li><b>Usuário / cliente:</b> visitante maior de 18 anos que acessa o conteúdo ou assina conteúdo exclusivo.</li>
-          <li><b>Conteúdo:</b> textos, fotos, vídeos, áudios e dados publicados pela anunciante.</li>
+          <li><b>Plataforma / site:</b> o Studio Diamond, plataforma de venda de conteúdo digital de modelos maiores de 18 anos, administrada pelo Studio Diamond.</li>
+          <li><b>Modelo:</b> pessoa maior de 18 anos cujo perfil e conteúdo são publicados e administrados pelo Studio Diamond, ou personagem criada por inteligência artificial (ver item 3).</li>
+          <li><b>Usuário / cliente:</b> visitante maior de 18 anos que acessa o site, assina conteúdo exclusivo, envia presentes ou compra na lojinha.</li>
+          <li><b>Conteúdo:</b> textos, fotos, vídeos, áudios e dados publicados nos perfis das modelos.</li>
         </ul>
       </Item>
 
-      <Item titulo="2. Natureza da plataforma — não somos agência">
+      <Item titulo="2. Natureza da plataforma">
         <p>
-          O Studio Diamond é uma <b>plataforma de classificados/anúncios</b>. <b>Não somos agência</b>,
-          não empregamos, não gerenciamos, não representamos, não agenciamos e <b>não intermediamos</b>{' '}
-          encontros, serviços, combinações ou pagamentos entre anunciantes e usuários. Nossa receita
-          decorre exclusivamente dos planos de publicação e de assinaturas de conteúdo — nunca de
-          eventuais encontros.
+          O Studio Diamond é uma <b>plataforma de venda de conteúdo digital</b>: assinaturas VIP com
+          conteúdo exclusivo, presentes para as modelos e uma lojinha de itens. A plataforma é
+          administrada pelo Studio Diamond, que responde pela publicação e pela moderação do conteúdo.
+          Nossa receita decorre das assinaturas, dos presentes e das vendas da lojinha.
         </p>
         <p>
-          Valores, locais, dias, horários, a existência e a natureza de qualquer combinação são
-          tratados <b>direta e exclusivamente</b> entre anunciante e usuário, sob responsabilidade
-          integral de ambos. A plataforma não participa, não fiscaliza, não acompanha e não se
-          responsabiliza por essas tratativas nem por seus desdobramentos.
+          O Studio Diamond não oferece nem intermedeia encontros ou serviços pessoais. O que a
+          plataforma vende é conteúdo digital e os itens da lojinha.
         </p>
       </Item>
 
-      <Item titulo="3. Ausência de vínculo">
+      <Item titulo="3. Modelos de inteligência artificial">
         <p>
-          Estes Termos não criam entre a plataforma e a anunciante qualquer vínculo empregatício,
-          societário, de parceria, mandato, representação ou associação. A anunciante atua de forma{' '}
-          <b>autônoma e por conta e risco próprios</b>, arcando integralmente com suas obrigações
-          legais, fiscais, tributárias e previdenciárias.
+          Algumas modelos do Studio Diamond são personagens criadas por inteligência artificial. O
+          perfil delas avisa que são personagens de IA, e todo o conteúdo delas é gerado por IA; não
+          representam pessoas reais.
         </p>
       </Item>
 
-      <Item titulo="4. Cadastro e verificação da anunciante">
-        <p>Para publicar, a anunciante deve, no cadastro:</p>
+      <Item titulo="4. Ausência de vínculo">
+        <p>
+          Estes Termos não criam entre o cliente e a plataforma qualquer vínculo além do uso do
+          serviço contratado, nem entre o cliente e as modelos qualquer vínculo empregatício,
+          societário, de parceria, mandato, representação ou associação.
+        </p>
+      </Item>
+
+      <Item titulo="5. Cadastro e verificação">
+        <p>Para criar uma conta de cliente, o usuário deve:</p>
         <ul className="ml-5 list-disc space-y-1">
-          <li>confirmar e comprovar ser maior de 18 anos;</li>
-          <li>enviar documento oficial com foto (RG, CNH, CTPS ou Passaporte);</li>
-          <li>gravar um breve vídeo de identificação e de autorização de uso de imagem;</li>
-          <li>aceitar expressamente estes Termos; e</li>
-          <li>efetuar o pagamento do plano escolhido.</li>
+          <li>confirmar ser maior de 18 anos;</li>
+          <li>informar dados verdadeiros e atualizados; e</li>
+          <li>aceitar expressamente estes Termos.</li>
         </ul>
         <p>
-          Esses dados de verificação são <b>confidenciais</b>, guardados em área restrita e acessíveis
-          apenas à moderação, para conferência de identidade e maioridade. A publicação só ocorre após
-          aprovação da moderação.
+          A maioridade é confirmada novamente no momento da assinatura de conteúdo, pela data de
+          nascimento. Os perfis das modelos humanas são criados pelo Studio Diamond, que confere
+          documento de identidade e autorização de uso de imagem antes da publicação. Esses dados de
+          verificação são <b>confidenciais</b>, guardados em área restrita e acessíveis apenas à
+          moderação.
         </p>
       </Item>
 
-      <Item titulo="5. Responsabilidade integral da anunciante">
+      <Item titulo="6. Responsabilidade pelo conteúdo">
         <p>
-          A anunciante é a <b>única e exclusiva responsável</b> pelo conteúdo do seu anúncio (textos,
-          fotos, vídeos e áudios), pela veracidade e atualização das informações, pela licitude de
-          suas atividades, pelos serviços que eventualmente preste, e por todos os tributos e
-          obrigações deles decorrentes. As informações publicadas são de sua inteira responsabilidade,
-          assim como os acertos com seus clientes.
-        </p>
-        <p>
-          Ao publicar, a anunciante <b>declara e garante</b> que: (i) é a pessoa retratada no material;
-          (ii) é maior de 18 anos; (iii) detém todos os direitos e autorizações necessários para
-          divulgar as imagens e demais conteúdos; e (iv) o conteúdo não viola lei, direito de terceiros
+          O Studio Diamond administra os perfis e é responsável pelo conteúdo publicado neles. Ao
+          publicar conteúdo de modelo humana, o Studio Diamond garante que: (i) a pessoa retratada é
+          maior de 18 anos; (ii) existe autorização de uso de imagem; (iii) detém os direitos
+          necessários para divulgar o material; e (iv) o conteúdo não viola lei, direito de terceiros
           ou estes Termos.
         </p>
-      </Item>
-
-      <Item titulo="6. Garantia e indenização (isenção da plataforma)">
         <p>
-          A anunciante e o usuário concordam em <b>defender, indenizar e isentar</b> o Studio Diamond,
-          seus titulares, sócios, administradores e colaboradores de toda e qualquer reclamação,
-          notificação, ação judicial ou administrativa, perda, dano, multa, condenação ou despesa
-          (incluindo <b>honorários advocatícios e custas</b>) que decorra, direta ou indiretamente:
-        </p>
-        <ul className="ml-5 list-disc space-y-1">
-          <li>do conteúdo publicado ou da conduta da própria parte;</li>
-          <li>da violação destes Termos ou da lei;</li>
-          <li>da violação de direitos de terceiros (autorais, de imagem, de personalidade, etc.);</li>
-          <li>de quaisquer encontros, serviços, negociações ou pagamentos firmados a partir do anúncio.</li>
-        </ul>
-        <p>
-          Fica assegurado à plataforma o <b>direito de regresso</b> por qualquer valor que venha a ser
-          obrigada a pagar em razão de ato de terceiro, anunciante ou usuário.
+          O cliente é responsável pelo uso que faz da plataforma e do conteúdo acessado, e concorda em{' '}
+          <b>indenizar e isentar</b> o Studio Diamond, seus titulares, sócios, administradores e
+          colaboradores de reclamação, ação, perda, multa ou despesa (incluindo honorários advocatícios
+          e custas) decorrente da violação destes Termos, da lei ou de direitos de terceiros por sua
+          conduta, inclusive da divulgação indevida de conteúdo exclusivo.
         </p>
       </Item>
 
       <Item titulo="7. Direitos autorais e de imagem">
         <p>
-          Os direitos autorais de fotos e vídeos pertencem a quem os produziu — o fotógrafo ou criador
-          —, nos termos da <b>Lei nº 9.610/98</b> (art. 7º, VII). Os direitos de imagem pertencem à
-          pessoa retratada. Cabe exclusivamente à anunciante garantir que possui autorização do autor
-          e o consentimento dos retratados para publicar o material com finalidade comercial.
-        </p>
-        <p>
-          A plataforma <b>não é proprietária, produtora nem guardiã</b> do material, não mantém cópia
-          de segurança e <b>não é fonte de recuperação</b> de arquivos. Questões de propriedade das
-          imagens resolvem-se exclusivamente entre a anunciante, o fotógrafo e eventuais assessorias.
-          Pedidos de remoção por uso indevido de imagem podem ser feitos pelo e-mail{' '}
+          Os direitos autorais de fotos e vídeos pertencem a quem os produziu, nos termos da{' '}
+          <b>Lei nº 9.610/98</b> (art. 7º, VII), e os direitos de imagem pertencem à pessoa retratada.
+          O conteúdo é licenciado ao cliente apenas para fruição pessoal; não há transferência de
+          direitos. Pedidos de remoção por uso indevido de imagem podem ser feitos pelo e-mail{' '}
           <a href="mailto:studio.diamond031@gmail.com" className="text-gold-400 underline">
             studio.diamond031@gmail.com
           </a>{' '}
@@ -145,11 +125,10 @@ function Termos() {
       </Item>
 
       <Item titulo="8. Conteúdo proibido — tolerância zero">
-        <p>É terminantemente proibido publicar ou solicitar:</p>
+        <p>É terminantemente proibido publicar, enviar ou solicitar:</p>
         <ul className="ml-5 list-disc space-y-1">
           <li>qualquer conteúdo envolvendo menores de 18 anos ou que aparente menoridade (crime — ECA, Lei 8.069/90);</li>
-          <li>conteúdo de terceiros, fotos falsas ou que não correspondam à anunciante;</li>
-          <li>conteúdo sem o consentimento da pessoa retratada, inclusive imagens íntimas não consentidas;</li>
+          <li>conteúdo de terceiros ou sem o consentimento da pessoa retratada, inclusive imagens íntimas não consentidas;</li>
           <li>material que indique tráfico de pessoas, exploração, coação ou qualquer crime;</li>
           <li>qualquer atividade ilegal.</li>
         </ul>
@@ -162,61 +141,62 @@ function Termos() {
       <Item titulo="9. Responsabilidade por conteúdo de terceiros (Marco Civil da Internet)">
         <p>
           Na forma da <b>Lei nº 12.965/2014 (Marco Civil da Internet)</b>, a plataforma, como provedora
-          de aplicações, <b>não responde</b> por conteúdo gerado por anunciantes ou usuários, salvo se,
-          após <b>ordem judicial específica</b>, não tomar providências para a sua remoção (art. 19).
-          Em caso de divulgação de imagens íntimas sem consentimento, a remoção ocorre mediante simples
+          de aplicações, <b>não responde</b> por conteúdo gerado por usuários, salvo se, após{' '}
+          <b>ordem judicial específica</b>, não tomar providências para a sua remoção (art. 19). Em
+          caso de divulgação de imagens íntimas sem consentimento, a remoção ocorre mediante simples
           notificação do interessado (art. 21). A plataforma age de forma diligente diante de
           notificações fundamentadas.
         </p>
       </Item>
 
-      <Item titulo="10. Conteúdo VIP, assinaturas e pagamentos">
+      <Item titulo="10. Conteúdo VIP, presentes, lojinha e pagamentos">
         <p>
-          A área restrita (“VIP”) hospeda conteúdo exclusivo definido e fornecido pela anunciante, que
-          dele é a única responsável. Os pagamentos (planos e assinaturas) são processados por{' '}
-          <b>instituição de pagamento parceira</b>; a plataforma não armazena dados completos de cartão.
+          A área restrita (“VIP”) hospeda conteúdo exclusivo das modelos, publicado pelo Studio
+          Diamond. Os presentes são valores enviados pelo cliente a uma modelo, e a lojinha reúne itens
+          vendidos pelo Studio Diamond. Os pagamentos (assinaturas, presentes e compras) são
+          processados por <b>instituição de pagamento parceira</b>; a plataforma não armazena dados
+          completos de cartão.
         </p>
         <p>
           O acesso ao conteúdo VIP é <b>pessoal e intransferível</b>. É expressamente proibido gravar,
           copiar, redistribuir, revender ou divulgar, por qualquer meio, o conteúdo exclusivo. O
-          usuário que o fizer responde civil e criminalmente e indenizará a anunciante e a plataforma.
+          usuário que o fizer responde civil e criminalmente e indenizará a modelo e a plataforma.
         </p>
       </Item>
 
-      <Item titulo="11. Planos, publicação, validade e remoção">
+      <Item titulo="11. Cancelamento, suspensão e remoção">
         <p>
-          A anunciante pode <b>pausar ou excluir</b> o próprio anúncio a qualquer momento pelo painel.
-          O período contratado deve ser usufruído dentro do prazo de validade informado no momento da
-          contratação. A plataforma pode interromper a publicação de qualquer anúncio em caso de
-          violação destes Termos, denúncias fundamentadas ou término do plano, <b>sem obrigatoriedade
-          de comunicação prévia</b> nesses casos, e sem direito a reembolso quando houver violação.
+          O cliente pode cancelar a renovação de uma assinatura e excluir a própria conta a qualquer
+          momento pelo painel. O período já contratado pode ser usufruído até o fim da validade
+          informada no momento da contratação. A plataforma pode suspender o acesso ou remover conteúdo
+          em caso de violação destes Termos ou de denúncias fundamentadas, <b>sem obrigatoriedade de
+          comunicação prévia</b> nesses casos, e sem direito a reembolso quando houver violação.
         </p>
       </Item>
 
-      <Item titulo="12. Diretrizes de qualidade e reserva de direito">
+      <Item titulo="12. Curadoria e reserva de direito">
         <p>
-          Para preservar a credibilidade da vitrine, podemos, a nosso critério, recusar, editar a
-          disposição ou não renovar anúncios que não atendam ao padrão do site — por exemplo, fotos com
-          clientes, sem resolução adequada, com símbolos religiosos, militares ou de natureza sensível,
-          ou que não representem interesse comercial compatível com a plataforma.
+          Para preservar a qualidade da vitrine, o Studio Diamond pode, a seu critério, recusar,
+          editar a disposição ou retirar perfis e conteúdos que não atendam ao padrão do site.
         </p>
       </Item>
 
       <Item titulo="13. Conduta do usuário">
         <p>
           O usuário compromete-se a usar a plataforma de forma lícita e respeitosa, a não assediar
-          anunciantes, a não tentar burlar a verificação de idade e a não utilizar o conteúdo para fins
-          ilícitos. O descumprimento autoriza o bloqueio do acesso, sem prejuízo das medidas cabíveis.
+          modelos nem a equipe, a não tentar burlar a verificação de idade e a não utilizar o conteúdo
+          para fins ilícitos. O descumprimento autoriza o bloqueio do acesso, sem prejuízo das medidas
+          cabíveis.
         </p>
       </Item>
 
       <Item titulo="14. Limitação de responsabilidade">
         <p>
           A plataforma fornece o serviço <b>“no estado em que se encontra”</b>, sem garantia de
-          disponibilidade ininterrupta, de resultado ou de conduta de terceiros. Não nos
-          responsabilizamos por danos diretos ou indiretos decorrentes de contatos, encontros,
-          negociações ou pagamentos realizados a partir dos anúncios, nem por caso fortuito ou força
-          maior. O uso da plataforma é por conta e risco de cada parte.
+          disponibilidade ininterrupta ou de resultado. Não nos responsabilizamos por danos diretos ou
+          indiretos decorrentes de conduta de terceiros, de falhas de serviços de pagamento ou de
+          conexão, nem por caso fortuito ou força maior. O uso da plataforma é por conta e risco do
+          usuário.
         </p>
       </Item>
 
@@ -258,7 +238,7 @@ function Termos() {
         </p>
       </Item>
 
-      <p className="mt-10 text-xs text-muted">Última atualização: junho de 2026.</p>
+      <p className="mt-10 text-xs text-muted">Última atualização: dezembro de 2026.</p>
     </div>
   )
 }

@@ -62,8 +62,8 @@ function MinhasAssinaturas() {
       {assinaturas.length === 0 ? (
         <div className="mt-6 rounded-2xl border border-line bg-noir-900 p-10 text-center text-sm text-muted">
           Você ainda não assina nenhuma modelo.{' '}
-          <Link to="/acompanhantes" className="text-gold-400 underline">
-            Explorar acompanhantes →
+          <Link to="/" className="text-gold-400 underline">
+            Explorar modelos →
           </Link>
         </div>
       ) : (
