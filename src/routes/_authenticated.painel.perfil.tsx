@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 
-import { CIDADES } from '#/lib/cidades'
 import { supabase } from '#/lib/supabase'
 import type { Caracteristica, Category, Fetiche } from '#/lib/supabase'
 import { GRUPOS_CARAC } from '#/lib/supabase'
@@ -33,8 +32,6 @@ const VAZIO = {
   nome_exibicao: '',
   slug: '',
   idade: '',
-  cidade: '',
-  bairro: '',
   altura: '',
   peso: '',
   manequim: '',
@@ -52,21 +49,13 @@ const VAZIO = {
   nivel_cultural: '',
   bio: '',
   observacoes: '',
-  telefone: '',
-  whatsapp: '',
-  preco_hora: '',
-  preco_2h: '',
-  preco_pernoite: '',
   documento_url: '',
   video_verificacao_url: '',
-  rede_instagram: '',
-  rede_twitter: '',
-  rede_tiktok: '',
-  rede_telegram: '',
 }
 
 function EditarPerfil() {
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
+  const [ia, setIa] = useState(false)
   const [perfilId, setPerfilId] = useState<string | null>(null)
   const [form, setForm] = useState({ ...VAZIO })
   const [cats, setCats] = useState<Category[]>([])
@@ -113,8 +102,6 @@ function EditarPerfil() {
           nome_exibicao: data.nome_exibicao ?? '',
           slug: data.slug ?? '',
           idade: txt(data.idade),
-          cidade: data.cidade ?? '',
-          bairro: data.bairro ?? '',
           altura: data.altura ?? '',
           peso: data.peso ?? '',
           manequim: data.manequim ?? '',
@@ -132,18 +119,10 @@ function EditarPerfil() {
           nivel_cultural: data.nivel_cultural ?? '',
           bio: data.bio ?? '',
           observacoes: data.observacoes ?? '',
-          telefone: data.telefone ?? '',
-          whatsapp: data.whatsapp ?? '',
-          preco_hora: txt(data.preco_hora),
-          preco_2h: txt(data.preco_2h),
-          preco_pernoite: data.preco_pernoite ?? '',
           documento_url: '',
           video_verificacao_url: '',
-          rede_instagram: data.rede_instagram ?? '',
-          rede_twitter: data.rede_twitter ?? '',
-          rede_tiktok: data.rede_tiktok ?? '',
-          rede_telegram: data.rede_telegram ?? '',
         })
+        setIa(Boolean(data.ia))
         setTermosEm(data.termos_aceitos_em ?? null)
         setVerificado(Boolean(data.verificado))
         if (data.termos_aceitos_em) {
@@ -230,18 +209,13 @@ function EditarPerfil() {
     }
     setBusy(true)
     const termos_aceitos_em = termosEm ?? new Date().toISOString()
-    const slug = form.slug.trim()
-      ? slugify(form.slug)
-      : `${slugify(form.nome_exibicao)}-${form.cidade || 'br'}`
+    const slug = form.slug.trim() ? slugify(form.slug) : slugify(form.nome_exibicao)
     const t = (v: string) => v.trim() || null
-    const num = (v: string) => (v ? Number(v.replace(/\D/g, '')) : null)
     const payload = {
       user_id: user.id,
       nome_exibicao: form.nome_exibicao.trim(),
       slug,
       idade,
-      cidade: form.cidade || null,
-      bairro: t(form.bairro),
       altura: t(form.altura),
       peso: t(form.peso),
       manequim: t(form.manequim),
@@ -259,16 +233,8 @@ function EditarPerfil() {
       nivel_cultural: t(form.nivel_cultural),
       bio: t(form.bio),
       observacoes: t(form.observacoes),
-      telefone: t(form.telefone),
-      whatsapp: t(form.whatsapp),
-      preco_hora: num(form.preco_hora),
-      preco_2h: num(form.preco_2h),
-      preco_pernoite: t(form.preco_pernoite),
-      rede_instagram: t(form.rede_instagram),
-      rede_twitter: t(form.rede_twitter),
-      rede_tiktok: t(form.rede_tiktok),
-      rede_telegram: t(form.rede_telegram),
       termos_aceitos_em,
+      ...(isAdmin ? { ia } : {}),
     }
     try {
       const { data, error } = perfilId
@@ -329,27 +295,31 @@ function EditarPerfil() {
               <input {...campo('nome_exibicao')} className={input} placeholder="Ex: Maria" />
             </Campo>
             <Campo label="Endereço do anúncio (slug)">
-              <input {...campo('slug')} className={input} placeholder="ex: maria-bh (auto)" />
+              <input {...campo('slug')} className={input} placeholder="ex: maria (auto)" />
             </Campo>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <Campo label="Idade *">
               <input {...campo('idade')} type="number" min={18} className={input} placeholder="25" />
             </Campo>
-            <Campo label="Cidade">
-              <select {...campo('cidade')} className={input}>
-                <option value="">Escolha…</option>
-                {CIDADES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.nome} · {c.estado}
-                  </option>
-                ))}
-              </select>
-            </Campo>
-            <Campo label="Bairro">
-              <input {...campo('bairro')} className={input} placeholder="Ex: Savassi" />
-            </Campo>
           </div>
+          {isAdmin && (
+            <div>
+              <label className="flex items-start gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  checked={ia}
+                  onChange={(e) => setIa(e.target.checked)}
+                  className="mt-1 accent-gold-500"
+                />
+                <span>É modelo de IA</span>
+              </label>
+              <p className="mt-1 text-xs text-muted">
+                Ligado, o perfil avisa que é personagem de IA e vende só o VIP. Desligue só para
+                modelos reais.
+              </p>
+            </div>
+          )}
         </Secao>
 
         {/* ───────── PERFIL FÍSICO ───────── */}
@@ -407,21 +377,6 @@ function EditarPerfil() {
           </div>
         </Secao>
 
-        {/* ───────── VALORES ───────── */}
-        <Secao titulo="Valores">
-          <div className="grid gap-4 sm:grid-cols-3">
-            <Campo label="1 hora (R$)">
-              <input {...campo('preco_hora')} inputMode="numeric" className={input} placeholder="500" />
-            </Campo>
-            <Campo label="2 horas (R$)">
-              <input {...campo('preco_2h')} inputMode="numeric" className={input} placeholder="1000" />
-            </Campo>
-            <Campo label="Pernoite">
-              <input {...campo('preco_pernoite')} className={input} placeholder="A combinar" />
-            </Campo>
-          </div>
-        </Secao>
-
         {/* ───────── CATEGORIAS / FETICHES ───────── */}
         <Secao titulo="Categorias">
           <TagSelector
@@ -455,7 +410,7 @@ function EditarPerfil() {
         })}
 
         {/* ───────── TEXTOS ───────── */}
-        <Secao titulo="Sobre / Contato">
+        <Secao titulo="Sobre você">
           <Campo label="Sobre você (bio)">
             <textarea
               {...campo('bio')}
@@ -472,35 +427,6 @@ function EditarPerfil() {
               placeholder="Ex: Não atende números confidenciais. Agende com antecedência."
             />
           </Campo>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Campo label="WhatsApp">
-              <input {...campo('whatsapp')} type="tel" className={input} placeholder="+55 11 99999-9999" />
-            </Campo>
-            <Campo label="Telefone (opcional)">
-              <input {...campo('telefone')} type="tel" className={input} />
-            </Campo>
-          </div>
-        </Secao>
-
-        {/* ───────── REDES SOCIAIS ───────── */}
-        <Secao titulo="Redes sociais (opcional)">
-          <p className="text-xs text-muted">
-            Cole o link completo. Cada rede só aparece no seu perfil se você preencher.
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Campo label="Instagram">
-              <input {...campo('rede_instagram')} className={input} placeholder="https://instagram.com/seu_perfil" />
-            </Campo>
-            <Campo label="Twitter / X">
-              <input {...campo('rede_twitter')} className={input} placeholder="https://x.com/seu_perfil" />
-            </Campo>
-            <Campo label="TikTok">
-              <input {...campo('rede_tiktok')} className={input} placeholder="https://tiktok.com/@seu_perfil" />
-            </Campo>
-            <Campo label="Telegram">
-              <input {...campo('rede_telegram')} className={input} placeholder="https://t.me/seu_perfil" />
-            </Campo>
-          </div>
         </Secao>
 
         {/* ───────── VERIFICAÇÃO E TERMOS ───────── */}
