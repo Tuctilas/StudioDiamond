@@ -110,3 +110,8 @@ begin
   end if;
   return new;
 end $$;
+
+-- 4) Modelos de IA: personagens geradas por inteligência artificial, sempre
+--    identificadas no site e só com venda de VIP.
+alter table public.profiles
+  add column if not exists ia boolean not null default false;

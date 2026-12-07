@@ -47,6 +47,8 @@ export interface Profile {
   termos_aceitos_em: string | null
   verificado: boolean
   vip_ativo: boolean
+  /** personagem de IA: selo visível, só VIP */
+  ia: boolean
   vip_preco: number | null
   capa_video_url: string | null
   /** até quando mostra "Disponível agora" (ver supabase/disponivel-agora.sql) */
