@@ -1,7 +1,12 @@
+import { useEffect, useState } from 'react'
 import { Link, Navigate, Outlet, createFileRoute, useNavigate } from '@tanstack/react-router'
 
 import { supabase } from '#/lib/supabase'
 import { useAuth } from '#/lib/useAuth'
+import { usePerfilDoPainel } from '#/lib/usePerfilDoPainel'
+
+const abaModelo =
+  'inline-flex min-h-[40px] flex-none items-center whitespace-nowrap rounded-full border border-line px-4 text-muted transition hover:text-ink'
 
 export const Route = createFileRoute('/_authenticated')({
   head: () => ({ meta: [{ name: 'robots', content: 'noindex' }] }),
@@ -11,6 +16,26 @@ export const Route = createFileRoute('/_authenticated')({
 function AuthGate() {
   const { loading, session, isAdmin, isCliente } = useAuth()
   const navigate = useNavigate()
+  // Admin editando uma modelo dele (?modelo=<id>): faixa no topo e abas da modelo.
+  const { modeloId } = usePerfilDoPainel()
+  const [nomeModelo, setNomeModelo] = useState('')
+
+  useEffect(() => {
+    setNomeModelo('')
+    if (!modeloId) return
+    let ativo = true
+    supabase
+      .from('profiles')
+      .select('nome_exibicao')
+      .eq('id', modeloId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (ativo) setNomeModelo(data?.nome_exibicao ?? '')
+      })
+    return () => {
+      ativo = false
+    }
+  }, [modeloId])
 
   if (loading) {
     return (
@@ -28,6 +53,16 @@ function AuthGate() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8">
+      {modeloId && (
+        <div className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-gold-500/40 bg-gold-500/5 px-4 py-2.5 text-sm">
+          <span className="text-muted">Editando:</span>
+          <span className="font-semibold text-gold-300">{nomeModelo || '…'}</span>
+          <span className="text-muted">·</span>
+          <Link to="/painel/admin" className="text-gold-400 underline hover:text-gold-300">
+            Voltar à Moderação
+          </Link>
+        </div>
+      )}
       <div className="mb-8 flex flex-col items-stretch gap-3 border-b border-line pb-4 md:flex-row md:items-center md:justify-between">
         <nav className="sem-barra -mx-5 flex gap-2 overflow-x-auto px-5 text-sm md:mx-0 md:flex-wrap md:px-0">
           <Link
@@ -38,7 +73,42 @@ function AuthGate() {
           >
             Painel
           </Link>
-          {isAdmin ? (
+          {isAdmin && modeloId ? (
+            <>
+              <Link
+                to="/painel/perfil"
+                search={{ modelo: modeloId }}
+                activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                className={abaModelo}
+              >
+                Perfil
+              </Link>
+              <Link
+                to="/painel/fotos"
+                search={{ modelo: modeloId }}
+                activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                className={abaModelo}
+              >
+                Fotos
+              </Link>
+              <Link
+                to="/painel/vip"
+                search={{ modelo: modeloId }}
+                activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                className={abaModelo}
+              >
+                VIP
+              </Link>
+              <Link
+                to="/painel/lojinha"
+                search={{ modelo: modeloId }}
+                activeProps={{ className: 'border-gold-500 text-gold-300' }}
+                className={abaModelo}
+              >
+                Lojinha
+              </Link>
+            </>
+          ) : isAdmin ? (
             <>
               <Link
                 to="/painel/admin"
