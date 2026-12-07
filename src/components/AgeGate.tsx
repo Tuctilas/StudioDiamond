@@ -51,7 +51,7 @@ export function AgeGate() {
       <div className="cortina" aria-hidden="true" />
 
       <div className="age-gate-conteudo relative flex w-full max-w-md flex-col items-center text-center">
-        <img src="/logo-v11.png" alt="Studio Diamond" className="h-16 w-auto md:h-20" />
+        <img src="/logo-v11-640.png" alt="Studio Diamond" width={640} height={179} className="h-16 w-auto md:h-20" />
 
         <span className="anel-story mt-10 !w-24 md:!w-28" aria-hidden="true">
           <span className="relative flex h-full w-full items-center justify-center rounded-full border-2 border-noir-950 bg-noir-950 font-display text-3xl text-gold-400 md:text-4xl">

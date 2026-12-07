@@ -40,10 +40,10 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-noir-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-noir-950/95">
       <div className="mx-auto flex h-16 max-w-7xl 2xl:max-w-[1600px] 3xl:max-w-[1840px] items-center justify-between px-4 md:h-20 md:px-6 2xl:px-10">
         <Link to="/" className="flex items-center" onClick={() => setOpen(false)}>
-          <img src="/logo-v11.png" alt="Studio Diamond" className="h-11 w-auto md:h-16" />
+          <img src="/logo-v11-640.png" alt="Studio Diamond" width={640} height={179} className="h-11 w-auto md:h-16" />
         </Link>
         <nav className="flex items-center gap-2 text-sm md:gap-5">
           {session ? (

@@ -98,12 +98,11 @@ select:not([multiple]) {
     }
   }
 
-  /* vidro escuro dourado para cartões e barras */
+  /* vidro escuro dourado para cartões e barras. Sem backdrop-filter: o fundo é
+     quase preto, o desfoque não aparecia e custava caro a cada quadro da rolagem. */
   .vidro {
-    background: linear-gradient(180deg, rgba(26, 22, 18, 0.72), rgba(12, 10, 9, 0.82));
+    background: linear-gradient(180deg, rgba(26, 22, 18, 0.86), rgba(12, 10, 9, 0.92));
     border: 1px solid rgba(201, 162, 78, 0.16);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
   }
 
   /* anel dourado da foto redonda do perfil */
@@ -130,6 +129,9 @@ select:not([multiple]) {
   overflow: hidden;
   pointer-events: none;
   background: #050304;
+  /* camada própria: a rolagem só desliza o conteúdo por cima, sem repintar o fundo */
+  transform: translateZ(0);
+  contain: strict;
 }
 /* cortinas de veludo vinho nas laterais (show privé), escurecidas e com a
    borda de dentro sumindo no escuro */
@@ -155,13 +157,13 @@ select:not([multiple]) {
   -webkit-mask-image: linear-gradient(270deg, #000 30%, transparent);
   mask-image: linear-gradient(270deg, #000 30%, transparent);
 }
-/* luzes desfocadas de lounge, bem leves (só fora do perfil) */
+/* luzes desfocadas de lounge, bem leves (só fora do perfil). Paradas e sem
+   filter/blend: os degradês já são suaves, e animar uma camada de tela cheia com
+   desfoque fazia o navegador repintar o fundo o tempo todo. */
 .bokeh {
   position: absolute;
-  inset: -5%;
-  mix-blend-mode: screen;
+  inset: 0;
   opacity: 0.35;
-  filter: blur(4px);
   background:
     radial-gradient(circle at 10% 22%, rgba(244, 217, 138, 0.35), transparent 2.6vmin),
     radial-gradient(circle at 22% 70%, rgba(224, 189, 107, 0.25), transparent 4vmin),
@@ -171,11 +173,6 @@ select:not([multiple]) {
     radial-gradient(circle at 92% 30%, rgba(201, 162, 78, 0.25), transparent 2vmin),
     radial-gradient(circle at 62% 86%, rgba(244, 217, 138, 0.2), transparent 3vmin),
     radial-gradient(circle at 6% 88%, rgba(224, 189, 107, 0.22), transparent 3.6vmin);
-  animation: bokeh 28s ease-in-out infinite alternate;
-}
-@keyframes bokeh {
-  from { transform: translate(0, 0); }
-  to { transform: translate(2%, -3%); }
 }
 @media (max-width: 760px) {
   .cortina::before,
@@ -220,6 +217,7 @@ select:not([multiple]) {
   border-radius: inherit;
   background: conic-gradient(#f4d98a, #a8782f, #3a0f17, #e0bd6b, #f4d98a);
   animation: anel-story 4s linear infinite;
+  will-change: transform;
 }
 @keyframes anel-story {
   to { transform: rotate(360deg); }
@@ -257,7 +255,7 @@ select:not([multiple]) {
   from { opacity: 0; transform: translateY(12px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bokeh, .ponto-vivo::after, .anel-story::before, .frase-viva > span,
+  .ponto-vivo::after, .anel-story::before, .frase-viva > span,
   .age-gate, .age-gate-conteudo { animation: none; }
   .frase-viva > span:first-child { opacity: 1; }
 }

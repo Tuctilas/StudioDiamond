@@ -27,7 +27,7 @@ export function PerfilAbas({
       <div
         role="tablist"
         aria-label="Seções do perfil"
-        className="sem-barra sticky top-[4.5rem] z-30 flex gap-1 overflow-x-auto rounded-2xl border border-gold-500/20 bg-noir-950/85 p-1 shadow-lg shadow-black/40 backdrop-blur-md md:top-[5.5rem]"
+        className="sem-barra sticky top-[4.5rem] z-30 flex gap-1 overflow-x-auto rounded-2xl border border-gold-500/20 bg-noir-950/95 p-1 shadow-lg shadow-black/40 md:top-[5.5rem]"
       >
         {abas.map((a) => (
           <button
