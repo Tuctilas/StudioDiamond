@@ -13,12 +13,14 @@ import {
   salvarItem,
 } from '#/lib/loja-queries'
 import type { ItemComLances, PedidoLoja } from '#/lib/loja-queries'
+import { pastaDaModelo } from '#/lib/modelo-gerenciada'
 import { planoPorSlug } from '#/lib/planos'
 import { podeReceberPresente } from '#/lib/perfil-ui'
 import { fmtBRL, supabase } from '#/lib/supabase'
-import { useAuth } from '#/lib/useAuth'
+import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
 export const Route = createFileRoute('/_authenticated/painel/lojinha')({
+  validateSearch: validarBuscaModelo,
   component: PainelLojinha,
 })
 
@@ -40,12 +42,14 @@ const botao =
 
 interface PerfilLoja {
   id: string
+  user_id: string | null
   plano: string | null
   status: string
+  ia: boolean
 }
 
 function PainelLojinha() {
-  const { user } = useAuth()
+  const { modeloId, filtro } = usePerfilDoPainel()
   const [perfil, setPerfil] = useState<PerfilLoja | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [aba, setAba] = useState<'itens' | 'pedidos'>('itens')
@@ -61,26 +65,58 @@ function PainelLojinha() {
   }, [])
 
   useEffect(() => {
-    if (!user) return
+    if (!filtro) return
+    const { coluna, valor } = filtro
+    let ativo = true
+    setCarregando(true)
+    setPerfil(null)
+    setItens([])
+    setPedidos([])
+    setEditando(null)
+    setMsg('')
     void (async () => {
-      const { data } = await supabase.from('profiles').select('id, plano, status').eq('user_id', user.id).maybeSingle()
+      const { data } = await supabase
+        .from('profiles')
+        .select('id, user_id, plano, status, ia')
+        .eq(coluna, valor)
+        .maybeSingle()
+      if (!ativo) return
       if (data) {
         setPerfil(data as PerfilLoja)
-        await recarregar(data.id)
+        // Modelo de IA não tem lojinha: nem carrega itens/pedidos.
+        if (!data.ia) await recarregar(data.id)
       }
-      setCarregando(false)
+      if (ativo) setCarregando(false)
     })()
-  }, [user, recarregar])
+    return () => {
+      ativo = false
+    }
+  }, [filtro?.coluna, filtro?.valor, recarregar])
 
   if (carregando) return <p className="text-sm text-muted">Carregando…</p>
-  if (!perfil || !user) {
+  if (!perfil) {
     return (
       <div className="rounded-2xl border border-line bg-noir-900 p-10 text-center text-sm text-muted">
         Crie seu perfil primeiro em{' '}
-        <Link to="/painel/perfil" className="text-gold-400 underline">
-          Meu perfil
+        <Link
+          to="/painel/perfil"
+          search={modeloId ? { modelo: modeloId } : {}}
+          className="text-gold-400 underline"
+        >
+          {modeloId ? 'Perfil' : 'Meu perfil'}
         </Link>
         .
+      </div>
+    )
+  }
+
+  if (perfil.ia) {
+    return (
+      <div>
+        <h1 className="font-display text-3xl">Lojinha</h1>
+        <p className="mt-5 rounded-2xl border border-gold-500/30 bg-gold-500/5 p-4 text-sm text-ink/85">
+          Modelos de IA vendem só o VIP; a lojinha fica desligada.
+        </p>
       </div>
     )
   }
@@ -105,10 +141,8 @@ function PainelLojinha() {
 
       {!podeVender && (
         <div className="mt-5 rounded-2xl border border-gold-500/30 bg-gold-500/5 p-4 text-sm text-ink/85">
-          A Lojinha é dos planos Ouro, Diamante e Ruby.{' '}
-          <Link to="/painel/plano" className="text-gold-400 underline">
-            Ver planos
-          </Link>
+          A Lojinha é dos planos Ouro, Diamante e Ruby e só abre com o perfil publicado. O plano é
+          definido pela administração do Studio Diamond.
         </div>
       )}
 
@@ -143,7 +177,7 @@ function PainelLojinha() {
             <div className="rounded-2xl border border-line bg-noir-900 p-5">
               <h2 className="mb-4 font-display text-xl">{editando === 'novo' ? 'Novo item' : 'Editar item'}</h2>
               <FormItemLoja
-                uid={user.id}
+                uid={pastaDaModelo(perfil)}
                 inicial={editando === 'novo' ? undefined : editando}
                 onCancelar={() => setEditando(null)}
                 onSalvar={async (i, enviar) => {

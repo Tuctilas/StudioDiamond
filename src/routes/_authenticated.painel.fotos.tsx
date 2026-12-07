@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { EnquadrarFoto, type Foco } from '#/components/EnquadrarFoto'
+import { pastaDaModelo } from '#/lib/modelo-gerenciada'
 import { supabase } from '#/lib/supabase'
 import type { ProfilePhoto } from '#/lib/supabase'
-import { useAuth } from '#/lib/useAuth'
+import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
 export const Route = createFileRoute('/_authenticated/painel/fotos')({
+  validateSearch: validarBuscaModelo,
   component: Fotos,
 })
 
@@ -20,8 +22,10 @@ interface Pendente {
 }
 
 function Fotos() {
-  const { user } = useAuth()
+  const { modeloId, filtro } = usePerfilDoPainel()
   const [perfilId, setPerfilId] = useState<string | null>(null)
+  // Pasta do Storage: a conta da modelo, ou o id do perfil para as modelos do admin.
+  const [pasta, setPasta] = useState<string | null>(null)
   const [fotos, setFotos] = useState<ProfilePhoto[]>([])
   const [pendentes, setPendentes] = useState<Pendente[]>([])
   const [msg, setMsg] = useState('')
@@ -34,22 +38,34 @@ function Fotos() {
   >(null)
 
   useEffect(() => {
-    if (!user) return
+    if (!filtro) return
+    const { coluna, valor } = filtro
+    let ativo = true
+    setCarregando(true)
+    setPerfilId(null)
+    setPasta(null)
+    setFotos([])
+    setVideoCapa(null)
     carregarEffect()
     async function carregarEffect() {
       const { data: p } = await supabase
         .from('profiles')
-        .select('id, capa_video_url')
-        .eq('user_id', user!.id)
+        .select('id, user_id, capa_video_url')
+        .eq(coluna, valor)
         .maybeSingle()
+      if (!ativo) return
       if (p) {
         setPerfilId(p.id)
+        setPasta(pastaDaModelo(p))
         setVideoCapa(p.capa_video_url)
         await recarregar(p.id)
       }
-      setCarregando(false)
+      if (ativo) setCarregando(false)
     }
-  }, [user])
+    return () => {
+      ativo = false
+    }
+  }, [filtro?.coluna, filtro?.valor])
 
   async function recarregar(id: string) {
     const { data } = await supabase
@@ -95,14 +111,14 @@ function Fotos() {
 
   // Só aqui as fotos vão de fato para o ar.
   async function publicar() {
-    if (!pendentes.length || !perfilId || !user) return
+    if (!pendentes.length || !perfilId || !pasta) return
     setBusy(true)
     setMsg('Publicando…')
     let ordem = fotos.length
     // capa é sempre uma imagem; vídeo nunca vira capa do card
     let semCapa = !fotos.some((f) => f.tipo !== 'video')
     for (const { file, tipo, foco } of pendentes) {
-      const path = `${user.id}/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
+      const path = `${pasta}/${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
       const { error } = await supabase.storage.from('profile-photos').upload(path, file)
       if (error) {
         setMsg(`Erro no envio: ${error.message}`)
@@ -177,11 +193,11 @@ function Fotos() {
   }
 
   async function publicarVideo() {
-    if (!videoPendente || !perfilId || !user) return
+    if (!videoPendente || !perfilId || !pasta) return
     setBusy(true)
     setMsg('Enviando vídeo…')
     const f = videoPendente.file
-    const path = `${user.id}/capa-video-${Date.now()}-${f.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
+    const path = `${pasta}/capa-video-${Date.now()}-${f.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
     const { error } = await supabase.storage.from('profile-photos').upload(path, f)
     if (error) {
       setMsg(`Erro: ${error.message}`)
@@ -225,7 +241,11 @@ function Fotos() {
     return (
       <div className="rounded-2xl border border-line bg-noir-900 p-10 text-center text-sm text-muted">
         Crie seu perfil primeiro.{' '}
-        <Link to="/painel/perfil" className="text-gold-400 underline">
+        <Link
+          to="/painel/perfil"
+          search={modeloId ? { modelo: modeloId } : {}}
+          className="text-gold-400 underline"
+        >
           Criar perfil →
         </Link>
       </div>

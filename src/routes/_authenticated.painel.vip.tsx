@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, createFileRoute } from '@tanstack/react-router'
 
 import { EnquadrarFoto, type Foco } from '#/components/EnquadrarFoto'
+import { pastaDaModelo } from '#/lib/modelo-gerenciada'
 import { planoPorSlug } from '#/lib/planos'
 import { supabase } from '#/lib/supabase'
 import type { PlanoSlug, VipComment, VipMedia } from '#/lib/supabase'
-import { useAuth } from '#/lib/useAuth'
+import { usePerfilDoPainel, validarBuscaModelo } from '#/lib/usePerfilDoPainel'
 
 export const Route = createFileRoute('/_authenticated/painel/vip')({
+  validateSearch: validarBuscaModelo,
   component: PainelVip,
 })
 
@@ -15,6 +17,7 @@ const MAX_VIP = 100
 
 interface PerfilVip {
   id: string
+  user_id: string | null
   vip_ativo: boolean
   vip_preco: number | null
   plano: PlanoSlug | null
@@ -28,7 +31,7 @@ interface Pendente {
 }
 
 function PainelVip() {
-  const { user } = useAuth()
+  const { modeloId, filtro } = usePerfilDoPainel()
   const [perfil, setPerfil] = useState<PerfilVip | null>(null)
   const [midias, setMidias] = useState<VipMedia[]>([])
   const [comentarios, setComentarios] = useState<VipComment[]>([])
@@ -41,23 +44,34 @@ function PainelVip() {
   const [editando, setEditando] = useState<number | null>(null)
 
   useEffect(() => {
-    if (!user) return
+    if (!filtro) return
+    const { coluna, valor } = filtro
+    let ativoEfeito = true
+    setCarregando(true)
+    setPerfil(null)
+    setMidias([])
+    setComentarios([])
+    setMsg('')
     carregar()
     async function carregar() {
       const { data: p } = await supabase
         .from('profiles')
-        .select('id, vip_ativo, vip_preco, plano')
-        .eq('user_id', user!.id)
+        .select('id, user_id, vip_ativo, vip_preco, plano')
+        .eq(coluna, valor)
         .maybeSingle()
+      if (!ativoEfeito) return
       if (p) {
         setPerfil(p as PerfilVip)
         setAtivo(Boolean(p.vip_ativo))
         setPreco(p.vip_preco != null ? String(p.vip_preco) : '')
         await recarregar(p.id)
       }
-      setCarregando(false)
+      if (ativoEfeito) setCarregando(false)
     }
-  }, [user])
+    return () => {
+      ativoEfeito = false
+    }
+  }, [filtro?.coluna, filtro?.valor])
 
   async function recarregar(profileId: string) {
     const [{ data: m }, { data: c }] = await Promise.all([
@@ -78,7 +92,11 @@ function PainelVip() {
     return (
       <div className="rounded-2xl border border-line bg-noir-900 p-10 text-center text-sm text-muted">
         Crie seu perfil primeiro.{' '}
-        <Link to="/painel/perfil" className="text-gold-400 underline">
+        <Link
+          to="/painel/perfil"
+          search={modeloId ? { modelo: modeloId } : {}}
+          className="text-gold-400 underline"
+        >
           Criar perfil →
         </Link>
       </div>
@@ -98,14 +116,9 @@ function PainelVip() {
             Venda de conteúdo disponível a partir do plano Ouro
           </p>
           <p className="mt-1 text-sm text-muted">
-            No Ruby a taxa é 0%. Faça upgrade para liberar sua área restrita.
+            O plano é definido pela administração do Studio Diamond. Fale com a gente para liberar
+            a área restrita.
           </p>
-          <Link
-            to="/anuncie"
-            className="mt-5 inline-block rounded-xl bg-gradient-to-r from-gold-500 to-gold-700 px-6 py-3 font-semibold text-white transition hover:brightness-110"
-          >
-            Ver planos →
-          </Link>
         </div>
       </div>
     )
@@ -166,12 +179,14 @@ function PainelVip() {
 
   // Só aqui o conteúdo vai de fato para a área restrita.
   async function publicar() {
-    if (!pendentes.length || !user || !perfil) return
+    if (!pendentes.length || !perfil) return
     setBusy(true)
     setMsg('Publicando…')
     let ordem = midias.length
+    // Pasta da modelo: a conta dela, ou o id do perfil para as modelos do admin.
+    const pasta = pastaDaModelo(perfil)
     for (const { file, tipo, foco } of pendentes) {
-      const path = `${user.id}/vip-${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
+      const path = `${pasta}/vip-${Date.now()}-${file.name.replace(/[^a-z0-9.\-_]/gi, '_')}`
       const { error } = await supabase.storage.from('vip-conteudo').upload(path, file)
       if (error) {
         setMsg(`Erro: ${error.message}`)
@@ -210,14 +225,18 @@ function PainelVip() {
   return (
     <div>
       <h1 className="font-display text-3xl">Conteúdo VIP</h1>
-      <p className="mt-1 text-sm text-muted">
-        Sua área restrita. Assinantes pagam {plano?.taxaVendaPct === 0 ? 'sem taxa' : `${plano?.taxaVendaPct}% de taxa`}{' '}
-        — você recebe na sua{' '}
-        <Link to="/painel/carteira" className="text-gold-400 underline">
-          carteira
-        </Link>
-        .
-      </p>
+      {modeloId ? (
+        <p className="mt-1 text-sm text-muted">Área restrita da modelo, para os assinantes do VIP.</p>
+      ) : (
+        <p className="mt-1 text-sm text-muted">
+          Sua área restrita. Assinantes pagam {plano?.taxaVendaPct === 0 ? 'sem taxa' : `${plano?.taxaVendaPct}% de taxa`}{' '}
+          — você recebe na sua{' '}
+          <Link to="/painel/carteira" className="text-gold-400 underline">
+            carteira
+          </Link>
+          .
+        </p>
+      )}
 
       {/* CONFIG */}
       <div className="mt-6 grid gap-4 rounded-2xl border border-line bg-noir-900/50 p-5 sm:grid-cols-[1fr_auto]">
